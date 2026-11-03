@@ -7,10 +7,32 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Technician extends Model
 {
-    protected $fillable = ['user_id', 'region_id', 'availability', 'max_active_tasks'];
+    protected $fillable = [
+        'user_id',
+        'name',
+        'email',
+        'region_id',
+        'is_active',
+        'is_available',
+        'availability',
+        'max_active_tasks',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'is_active' => 'boolean',
+            'is_available' => 'boolean',
+        ];
+    }
 
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class);
     }
 }

@@ -16,9 +16,11 @@
             {{ __('Dashboard') }}
         </flux:sidebar.item>
 
-        <flux:sidebar.item icon="user-plus" :href="route('technicians.create')" :current="request()->routeIs('technicians.create')" wire:navigate>
-            {{ __('Add technician') }}
-        </flux:sidebar.item>
+        @if (auth()->user()->role === 'admin')
+            <flux:sidebar.item icon="user-plus" :href="route('admin.technicians.create')" :current="request()->routeIs('admin.technicians.create')" wire:navigate>
+                {{ __('Add technician') }}
+            </flux:sidebar.item>
+        @endif
     </flux:sidebar.group>
 </flux:sidebar.nav>
 

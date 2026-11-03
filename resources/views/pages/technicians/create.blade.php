@@ -1,86 +1,94 @@
-<?php
+@extends('layouts.admin')
 
-use App\Models\Technician;
-use App\Models\User;
-use Flux\Flux;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rules\Password;
-use Livewire\Attributes\Title;
-use Livewire\Component;
+@section('title', 'Add Technician')
+@section('top-title', 'Add Technician')
+@section('breadcrumb', 'Manage Technicians / Add Technician')
 
-new #[Title('Add technician')] class extends Component {
-    public string $name = '';
-    public string $email = '';
-    public string $password = '';
-    public string $password_confirmation = '';
-    public string $region_id = '';
-    public string $availability = 'available';
-    public string $max_active_tasks = '3';
+@section('content')
+    <div class="mb-5">
+        <p class="text-[9px] font-semibold uppercase tracking-wide text-blue-600">FEATURE 3 / ADMIN</p>
+        <h2 class="mt-2 text-xl font-semibold tracking-tight">Add a technician</h2>
+        <p class="mt-1 text-[11px] text-slate-500">Create a technician account and assign a service region.</p>
+    </div>
 
-    /**
-     * Validation rules for the add technician form.
-     */
-    protected function rules(): array
-    {
-        return [
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
-            'password' => ['required', 'confirmed', Password::defaults()],
-            'region_id' => ['required', 'integer', 'min:1'],
-            'availability' => ['required', 'in:available,unavailable'],
-            'max_active_tasks' => ['required', 'integer', 'min:1', 'max:20'],
-        ];
-    }
+    <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(260px,1fr)]">
+        <form method="POST" action="{{ route('admin.technicians.store') }}" novalidate class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            @csrf
+            <div class="mb-5 flex items-center justify-between">
+                <h3 class="text-sm font-semibold">Technician Details</h3>
+                <span class="text-[9px] text-slate-500">* Required fields</span>
+            </div>
 
-    /**
-     * Create the technician account and its profile.
-     */
-    public function save(): void
-    {
-        $validated = $this->validate();
+            <div class="space-y-4">
+                <div>
+                    <label for="name" class="mb-1.5 block text-[10px] font-medium">Full Name *</label>
+                    <input id="name" name="name" type="text" maxlength="100" value="{{ old('name') }}" required
+                        @class([
+                            'w-full rounded-md border px-2.5 py-2 text-[10px] outline-none focus:ring-2',
+                            'border-red-500 focus:ring-red-100' => $errors->has('name'),
+                            'border-slate-300 focus:border-blue-500 focus:ring-blue-100' => ! $errors->has('name'),
+                        ])>
+                    <p class="mt-1.5 text-[9px] text-slate-500">Use the technician's full name.</p>
+                    @error('name')
+                        <p class="mt-1 text-[9px] text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-        DB::transaction(function () use ($validated) {
-            $user = User::create([
-                'name' => $validated['name'],
-                'email' => $validated['email'],
-                'password' => $validated['password'],
-            ]);
+                <div>
+                    <label for="email" class="mb-1.5 block text-[10px] font-medium">E-mail *</label>
+                    <input id="email" name="email" type="email" maxlength="255" value="{{ old('email') }}" required
+                        @class([
+                            'w-full rounded-md border px-2.5 py-2 text-[10px] outline-none focus:ring-2',
+                            'border-red-500 focus:ring-red-100' => $errors->has('email'),
+                            'border-slate-300 focus:border-blue-500 focus:ring-blue-100' => ! $errors->has('email'),
+                        ])>
+                    @error('email')
+                        <p class="mt-1 text-[9px] text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
 
-            Technician::create([
-                'user_id' => $user->id,
-                'region_id' => $validated['region_id'],
-                'availability' => $validated['availability'],
-                'max_active_tasks' => $validated['max_active_tasks'],
-            ]);
-        });
+                <div>
+                    <label for="region_id" class="mb-1.5 block text-[10px] font-medium">Assigned Region *</label>
+                    <select id="region_id" name="region_id" required
+                        @class([
+                            'w-full rounded-md border bg-white px-2.5 py-2 text-[10px] outline-none focus:ring-2',
+                            'border-red-500 focus:ring-red-100' => $errors->has('region_id'),
+                            'border-slate-300 focus:border-blue-500 focus:ring-blue-100' => ! $errors->has('region_id'),
+                        ])>
+                        <option value="">Select a region</option>
+                        @foreach ($regions as $region)
+                            <option value="{{ $region->id }}" @selected(old('region_id') == $region->id)>{{ $region->name }}</option>
+                        @endforeach
+                    </select>
+                    @error('region_id')
+                        <p class="mt-1 text-[9px] text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+            </div>
 
-        $this->reset();
+            @if ($errors->any())
+                <p role="alert" class="mt-4 text-[9px] text-red-600">Review the highlighted fields before adding this technician.</p>
+            @endif
 
-        Flux::toast(variant: 'success', text: __('Technician added.'));
-    }
-}; ?>
+            <div class="mt-5 flex justify-end gap-2">
+                <a href="{{ route('admin.technicians.index') }}" class="rounded-md border border-slate-300 px-3 py-2 text-[10px] font-medium hover:bg-slate-50">Cancel</a>
+                <button type="submit" class="rounded-md bg-blue-600 px-3 py-2 text-[10px] font-medium text-white hover:bg-blue-700">Add Technician</button>
+            </div>
+        </form>
 
-<section class="w-full">
-    <flux:heading size="xl" level="1">{{ __('Add technician') }}</flux:heading>
-    <flux:subheading>{{ __('Create a technician account and assign a region') }}</flux:subheading>
+        <aside class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+            <h3 class="text-sm font-semibold">Account setup</h3>
+            <p class="mt-4 text-[10px] leading-4 text-slate-500">The technician's e-mail must be unique. All required fields must be completed.</p>
 
-    <form wire:submit="save" class="my-6 w-full max-w-lg space-y-6">
-        <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus />
-        <flux:input wire:model="email" :label="__('Email')" type="email" required />
-        <flux:input wire:model="password" :label="__('Password')" type="password" required viewable />
-        <flux:input wire:model="password_confirmation" :label="__('Confirm password')" type="password" required />
-
-        <flux:input wire:model="region_id" :label="__('Region ID')" type="number" min="1" required />
-
-        <flux:select wire:model="availability" :label="__('Availability')">
-            <flux:select.option value="available">{{ __('Available') }}</flux:select.option>
-            <flux:select.option value="unavailable">{{ __('Unavailable') }}</flux:select.option>
-        </flux:select>
-
-        <flux:input wire:model="max_active_tasks" :label="__('Max active tasks')" type="number" min="1" max="20" required />
-
-        <flux:button variant="primary" type="submit" data-test="add-technician-button">
-            {{ __('Save') }}
-        </flux:button>
-    </form>
-</section>
+            <div class="mt-4">
+                <p class="text-[9px] text-slate-500">Account status on creation</p>
+                <span class="mt-1 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9px] font-medium text-emerald-700">• Active</span>
+            </div>
+            <div class="mt-4">
+                <p class="text-[9px] text-slate-500">Availability on creation</p>
+                <span class="mt-1 inline-flex rounded-full border border-emerald-200 bg-emerald-50 px-2 py-1 text-[9px] font-medium text-emerald-700">• Available</span>
+            </div>
+            <p class="mt-4 text-[10px] leading-4 text-slate-500">You can change the assigned region and availability later.</p>
+        </aside>
+    </div>
+@endsection

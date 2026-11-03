@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('technicians', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->unique()->constrained('users')->cascadeOnDelete();
-            $table->unsignedBigInteger('region_id'); // foreign key ke regions ditambah setelah tabel regions ada
+            $table->unsignedBigInteger('region_id'); // The regions foreign key is added in a later migration.
             $table->enum('availability', ['available', 'unavailable'])->default('available');
             $table->unsignedTinyInteger('max_active_tasks')->default(3);
             $table->timestamps();
