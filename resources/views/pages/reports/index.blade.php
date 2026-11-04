@@ -1,14 +1,58 @@
 <?php
 
+use App\Enums\ReportStatus;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
+use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
 new #[Title('Report History')] class extends Component {
     use WithPagination;
+
+    public string $status = '';
+
+    public string $startDate = '';
+
+    public string $endDate = '';
+
+    /**
+     * The validated filters the list is currently using.
+     *
+     * @var array{status: string, startDate: string, endDate: string}
+     */
+    #[Locked]
+    public array $applied = ['status' => '', 'startDate' => '', 'endDate' => ''];
+
+    /**
+     * Validate the filter form and apply it to the list.
+     */
+    public function applyFilters(): void
+    {
+        $this->applied = $this->validate([
+            'status' => ['nullable', Rule::enum(ReportStatus::class)],
+            'startDate' => ['nullable', 'date_format:Y-m-d'],
+            'endDate' => ['nullable', 'date_format:Y-m-d', Rule::when($this->startDate !== '', 'after_or_equal:startDate')],
+        ], [
+            'endDate.after_or_equal' => __('The end date must be on or after the start date.'),
+        ]);
+
+        $this->resetPage();
+    }
+
+    /**
+     * Clear the filters and show every report again.
+     */
+    public function resetFilters(): void
+    {
+        $this->reset('status', 'startDate', 'endDate', 'applied');
+        $this->resetValidation();
+        $this->resetPage();
+    }
 
     /**
      * Get the authenticated resident's reports, newest first.
@@ -18,9 +62,22 @@ new #[Title('Report History')] class extends Component {
     {
         return Auth::user()->reports()
             ->with(['region', 'category'])
+            ->when($this->applied['status'], fn ($query, $status) => $query->where('status', $status))
+            ->when($this->applied['startDate'], fn ($query, $date) => $query->where('created_at', '>=', $this->wibDayBoundary($date)))
+            ->when($this->applied['endDate'], fn ($query, $date) => $query->where('created_at', '<=', $this->wibDayBoundary($date, endOfDay: true)))
             ->latest()
             ->latest('id')
             ->paginate(10);
+    }
+
+    /**
+     * Residents pick dates in WIB, while created_at is stored in the app timezone.
+     */
+    protected function wibDayBoundary(string $date, bool $endOfDay = false): Carbon
+    {
+        $day = Carbon::createFromFormat('Y-m-d', $date, 'Asia/Jakarta');
+
+        return ($endOfDay ? $day->endOfDay() : $day->startOfDay())->timezone(config('app.timezone'));
     }
 
 }; ?>
@@ -37,6 +94,30 @@ new #[Title('Report History')] class extends Component {
         </flux:badge>
     </div>
 
+    <form wire:submit="applyFilters" class="mt-6 rounded-xl border border-neutral-200 p-4 dark:border-neutral-700">
+        <div class="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto]">
+            <flux:select wire:model="status" :label="__('Report Status')" data-test="status-filter">
+                <flux:select.option value="">{{ __('All Statuses') }}</flux:select.option>
+                @foreach (ReportStatus::cases() as $option)
+                    <flux:select.option :value="$option->value">{{ $option->label() }}</flux:select.option>
+                @endforeach
+            </flux:select>
+
+            <flux:input wire:model="startDate" type="date" :label="__('Start Date')" data-test="start-date-filter" />
+
+            <flux:input wire:model="endDate" type="date" :label="__('End Date')" data-test="end-date-filter" />
+
+            <div class="flex items-center gap-2 lg:mt-6">
+                <flux:button type="submit" variant="primary" icon="funnel" data-test="apply-filters">
+                    {{ __('Apply Filters') }}
+                </flux:button>
+                <flux:button type="button" variant="ghost" wire:click="resetFilters" data-test="reset-filters">
+                    {{ __('Reset') }}
+                </flux:button>
+            </div>
+        </div>
+    </form>
+
     <div class="mt-6 overflow-hidden rounded-xl border border-neutral-200 dark:border-neutral-700">
         <div class="flex items-center justify-between gap-4 p-4">
             <flux:heading level="2">{{ __('Submitted Reports') }}</flux:heading>
@@ -46,6 +127,10 @@ new #[Title('Report History')] class extends Component {
         @if ($this->reports->isEmpty())
             <div class="border-t border-neutral-200 p-8 text-center dark:border-neutral-700" data-test="no-reports">
                 <flux:text>{{ __('No reports found.') }}</flux:text>
+
+                @if (array_filter($this->applied))
+                    <flux:text class="mt-1" size="sm">{{ __('Try changing or resetting the filters.') }}</flux:text>
+                @endif
             </div>
         @else
             <div class="overflow-x-auto">
