@@ -1,6 +1,7 @@
 @props([
-    'title'        => null,
-    'topbarTitle'  => null,
+    'title'          => null,
+    'topbarTitle'    => null,
+    'topbarSubtitle' => null,
 ])
 <!DOCTYPE html>
 <html lang="en">
@@ -228,6 +229,7 @@
         .pill-high   { background: #fff7ed; color: #c2410c; border: 1px solid #fed7aa; } .pill-high   .pill-dot { background: #f97316; }
         .pill-urgent { background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; } .pill-urgent .pill-dot { background: #ef4444; }
         .pill-active { background: #f0fdf4; color: #15803d; border: 1px solid #bbf7d0; } .pill-active .pill-dot { background: #22c55e; }
+        .pill-inactive { background: #f3f4f6; color: #6b7280; border: 1px solid #e5e7eb; } .pill-inactive .pill-dot { background: #9ca3af; }
 
         .info-divider { border: none; border-top: 1px solid #f3f4f6; margin: 14px 0; }
     </style>
@@ -308,7 +310,7 @@
                 <div class="ai-avatar">{{ auth()->user()->initials() }}</div>
                 <div style="flex:1; min-width:0;">
                     <div class="ai-user-name">{{ auth()->user()->name }}</div>
-                    <div class="ai-user-role">{{ ucfirst(auth()->user()->role) }} • Demo account</div>
+                    <div class="ai-user-role">{{ ucfirst(auth()->user()->role) }}</div>
                 </div>
             </div>
         @endauth
@@ -321,7 +323,9 @@
         <header class="ai-topbar">
             <div class="ai-topbar-left">
                 <div class="ai-topbar-title">{{ $topbarTitle ?? $title ?? 'Admin' }}</div>
-                @isset($breadcrumb)
+                @isset($topbarSubtitle)
+                    <div class="ai-breadcrumb">{{ $topbarSubtitle }}</div>
+                @elseif(isset($breadcrumb))
                     <div class="ai-breadcrumb">{{ $breadcrumb }}</div>
                 @endisset
             </div>

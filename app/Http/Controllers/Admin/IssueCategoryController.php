@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreIssueCategoryRequest;
 use App\Models\IssueCategory;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class IssueCategoryController extends Controller
@@ -38,10 +39,43 @@ class IssueCategoryController extends Controller
     }
 
     /**
-     * Minimal placeholder index page (real list implemented in PBI-06).
+     * Display a listing of issue categories with search, filter, and pagination (PBI-06).
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        return view('admin.issue-categories.index');
+        $query = IssueCategory::query();
+
+        // Search: matches name or description (case-insensitive)
+        if ($request->filled('search')) {
+            $search = trim((string) $request->input('search'));
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        // Priority filter: urgent, high, medium, low
+        if ($request->filled('priority')) {
+            $query->where('default_priority', $request->input('priority'));
+        }
+
+        // Status filter: active, inactive
+        if ($request->filled('status')) {
+            $status = $request->input('status');
+            if ($status === 'active') {
+                $query->where('is_active', true);
+            } elseif ($status === 'inactive') {
+                $query->where('is_active', false);
+            }
+        }
+
+        $categories = $query->orderBy('id', 'asc')
+            ->paginate(10)
+            ->withQueryString();
+
+        $activeCount = IssueCategory::where('is_active', true)->count();
+        $inactiveCount = IssueCategory::where('is_active', false)->count();
+
+        return view('admin.issue-categories.index', compact('categories', 'activeCount', 'inactiveCount'));
     }
 }

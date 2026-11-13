@@ -269,8 +269,8 @@ class AddIssueCategoryTest extends TestCase
         $admin = $this->adminUser();
 
         $response = $this->actingAs($admin)
-            ->post(route('admin.issue-categories.store'), $this->validPayload())
-            ->followRedirects();
+            ->followingRedirects()
+            ->post(route('admin.issue-categories.store'), $this->validPayload());
 
         $response->assertSee('Category added successfully.');
     }

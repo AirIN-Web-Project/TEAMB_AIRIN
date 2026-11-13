@@ -481,7 +481,7 @@
             <div class="sidebar-avatar">{{ auth()->user()->initials() }}</div>
             <div class="sidebar-user-info">
                 <div class="sidebar-user-name">{{ auth()->user()->name }}</div>
-                <div class="sidebar-user-role">{{ ucfirst(auth()->user()->role) }} • Demo account</div>
+                <div class="sidebar-user-role">{{ ucfirst(auth()->user()->role) }}</div>
             </div>
         </div>
         @endauth
