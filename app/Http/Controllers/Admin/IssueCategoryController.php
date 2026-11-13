@@ -26,11 +26,11 @@ class IssueCategoryController extends Controller
     public function store(StoreIssueCategoryRequest $request): RedirectResponse
     {
         IssueCategory::create([
-            'name'             => $request->validated('name'),
-            'description'      => $request->validated('description'),
+            'name' => $request->validated('name'),
+            'description' => $request->validated('description'),
             'default_priority' => $request->validated('default_priority'),
-            'target_hours'     => $request->validated('target_hours'),
-            'is_active'        => true,
+            'target_hours' => $request->validated('target_hours'),
+            'is_active' => true,
         ]);
 
         return redirect()
@@ -50,7 +50,7 @@ class IssueCategoryController extends Controller
             $search = trim((string) $request->input('search'));
             $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
+                    ->orWhere('description', 'like', "%{$search}%");
             });
         }
 

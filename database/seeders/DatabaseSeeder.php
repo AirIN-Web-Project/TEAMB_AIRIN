@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\IssueCategory;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -18,7 +19,7 @@ class DatabaseSeeder extends Seeder
     {
         // Regular test user (unchanged).
         User::factory()->create([
-            'name'  => 'Test User',
+            'name' => 'Test User',
             'email' => 'test@example.com',
         ]);
 
@@ -26,9 +27,9 @@ class DatabaseSeeder extends Seeder
         User::firstOrCreate(
             ['email' => 'admin@airin.test'],
             [
-                'name'              => 'Siti Nabila',
-                'password'          => Hash::make('password'),
-                'role'              => 'admin',
+                'name' => 'Siti Nabila',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
                 'email_verified_at' => now(),
             ]
         );
@@ -36,37 +37,37 @@ class DatabaseSeeder extends Seeder
         // Seed initial issue categories for demo/testing (PBI-06)
         $categories = [
             [
-                'name'             => 'No water',
-                'description'      => 'Water supply stopped in service area',
+                'name' => 'No water',
+                'description' => 'Water supply stopped in service area',
                 'default_priority' => 'high',
-                'target_hours'     => 12,
-                'is_active'        => true,
+                'target_hours' => 12,
+                'is_active' => true,
             ],
             [
-                'name'             => 'Turbid water',
-                'description'      => 'Water is discolored or contains sediment',
+                'name' => 'Turbid water',
+                'description' => 'Water is discolored or contains sediment',
                 'default_priority' => 'medium',
-                'target_hours'     => 24,
-                'is_active'        => true,
+                'target_hours' => 24,
+                'is_active' => true,
             ],
             [
-                'name'             => 'Smelly water',
-                'description'      => 'Unusual odor in received water',
+                'name' => 'Smelly water',
+                'description' => 'Unusual odor in received water',
                 'default_priority' => 'low',
-                'target_hours'     => 48,
-                'is_active'        => false,
+                'target_hours' => 48,
+                'is_active' => false,
             ],
             [
-                'name'             => 'Pipe leak',
-                'description'      => 'Leakage on joint or distribution pipe',
+                'name' => 'Pipe leak',
+                'description' => 'Leakage on joint or distribution pipe',
                 'default_priority' => 'urgent',
-                'target_hours'     => 6,
-                'is_active'        => true,
+                'target_hours' => 6,
+                'is_active' => true,
             ],
         ];
 
         foreach ($categories as $cat) {
-            \App\Models\IssueCategory::firstOrCreate(
+            IssueCategory::firstOrCreate(
                 ['name' => $cat['name']],
                 $cat
             );

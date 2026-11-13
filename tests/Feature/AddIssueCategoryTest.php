@@ -45,10 +45,10 @@ class AddIssueCategoryTest extends TestCase
     private function validPayload(array $overrides = []): array
     {
         return array_merge([
-            'name'             => 'No Water',
+            'name' => 'No Water',
             'default_priority' => 'high',
-            'target_hours'     => 24,
-            'description'      => 'Area has no water supply.',
+            'target_hours' => 24,
+            'description' => 'Area has no water supply.',
         ], $overrides);
     }
 
@@ -76,10 +76,10 @@ class AddIssueCategoryTest extends TestCase
         $response->assertSessionHas('success', 'Category added successfully.');
 
         $this->assertDatabaseHas('issue_categories', [
-            'name'             => 'No Water',
+            'name' => 'No Water',
             'default_priority' => 'high',
-            'target_hours'     => 24,
-            'is_active'        => true,
+            'target_hours' => 24,
+            'is_active' => true,
         ]);
     }
 
@@ -91,7 +91,7 @@ class AddIssueCategoryTest extends TestCase
             ->post(route('admin.issue-categories.store'), $this->validPayload(['name' => 'Turbid Water']));
 
         $this->assertDatabaseHas('issue_categories', [
-            'name'      => 'Turbid Water',
+            'name' => 'Turbid Water',
             'is_active' => true,
         ]);
     }
@@ -119,10 +119,10 @@ class AddIssueCategoryTest extends TestCase
 
         // Seed an existing category with the same name.
         IssueCategory::create([
-            'name'             => 'Leaking Pipe',
+            'name' => 'Leaking Pipe',
             'default_priority' => 'urgent',
-            'target_hours'     => 6,
-            'is_active'        => true,
+            'target_hours' => 6,
+            'is_active' => true,
         ]);
 
         $response = $this->actingAs($admin)
@@ -242,9 +242,9 @@ class AddIssueCategoryTest extends TestCase
 
         $response = $this->actingAs($admin)
             ->post(route('admin.issue-categories.store'), $this->validPayload([
-                'name'             => 'Leaking Pipe',
+                'name' => 'Leaking Pipe',
                 'default_priority' => 'urgent',
-                'target_hours'     => 0, // invalid
+                'target_hours' => 0, // invalid
             ]));
 
         $response->assertSessionHasErrors('target_hours');

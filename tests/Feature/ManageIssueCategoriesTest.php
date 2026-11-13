@@ -47,11 +47,11 @@ class ManageIssueCategoriesTest extends TestCase
         static $counter = 1;
 
         return IssueCategory::create(array_merge([
-            'name'             => 'Category ' . $counter++,
-            'description'      => 'Description for category',
+            'name' => 'Category '.$counter++,
+            'description' => 'Description for category',
             'default_priority' => 'medium',
-            'target_hours'     => 24,
-            'is_active'        => true,
+            'target_hours' => 24,
+            'is_active' => true,
         ], $attributes));
     }
 
@@ -111,19 +111,19 @@ class ManageIssueCategoriesTest extends TestCase
         $admin = $this->adminUser();
 
         $this->createCategory([
-            'name'             => 'No Water',
-            'description'      => 'Water supply stopped completely',
+            'name' => 'No Water',
+            'description' => 'Water supply stopped completely',
             'default_priority' => 'high',
-            'target_hours'     => 12,
-            'is_active'        => true,
+            'target_hours' => 12,
+            'is_active' => true,
         ]);
 
         $this->createCategory([
-            'name'             => 'Smelly Water',
-            'description'      => 'Unpleasant odor in water',
+            'name' => 'Smelly Water',
+            'description' => 'Unpleasant odor in water',
             'default_priority' => 'low',
-            'target_hours'     => 48,
-            'is_active'        => false,
+            'target_hours' => 48,
+            'is_active' => false,
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.issue-categories.index'));
@@ -276,9 +276,9 @@ class ManageIssueCategoriesTest extends TestCase
         $this->createCategory(['name' => 'Old Water Leak',   'default_priority' => 'urgent', 'is_active' => false]);
 
         $response = $this->actingAs($admin)->get(route('admin.issue-categories.index', [
-            'search'   => 'water leak',
+            'search' => 'water leak',
             'priority' => 'urgent',
-            'status'   => 'active',
+            'status' => 'active',
         ]));
 
         $response->assertOk();
@@ -295,10 +295,10 @@ class ManageIssueCategoriesTest extends TestCase
 
         for ($i = 1; $i <= 15; $i++) {
             $this->createCategory([
-                'name'             => sprintf('Category %02d', $i),
+                'name' => sprintf('Category %02d', $i),
                 'default_priority' => 'medium',
-                'target_hours'     => 24,
-                'is_active'        => true,
+                'target_hours' => 24,
+                'is_active' => true,
             ]);
         }
 
@@ -316,7 +316,7 @@ class ManageIssueCategoriesTest extends TestCase
         // Page 2
         $responsePage2 = $this->actingAs($admin)->get(route('admin.issue-categories.index', [
             'priority' => 'medium',
-            'page'     => 2,
+            'page' => 2,
         ]));
 
         $responsePage2->assertOk();
@@ -336,7 +336,7 @@ class ManageIssueCategoriesTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.issue-categories.index'));
 
         $response->assertOk();
-        $response->assertSee('href="' . route('admin.issue-categories.index') . '"', false);
+        $response->assertSee('href="'.route('admin.issue-categories.index').'"', false);
         $response->assertSee('Reset');
     }
 
@@ -350,4 +350,3 @@ class ManageIssueCategoriesTest extends TestCase
         $response->assertSee('Inactive categories are not available for new reports. Categories on previous reports remain stored.');
     }
 }
-

@@ -27,7 +27,7 @@ class IssueCategory extends Model
     protected function casts(): array
     {
         return [
-            'is_active'    => 'boolean',
+            'is_active' => 'boolean',
             'target_hours' => 'integer',
         ];
     }

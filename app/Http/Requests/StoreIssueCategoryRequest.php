@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreIssueCategoryRequest extends FormRequest
@@ -18,15 +19,15 @@ class StoreIssueCategoryRequest extends FormRequest
     /**
      * Get the validation rules that apply to the request.
      *
-     * @return array<string, \Illuminate\Contracts\Validation\ValidationRule|array<mixed>|string>
+     * @return array<string, ValidationRule|array<mixed>|string>
      */
     public function rules(): array
     {
         return [
-            'name'             => ['required', 'string', 'max:100', 'unique:issue_categories,name'],
+            'name' => ['required', 'string', 'max:100', 'unique:issue_categories,name'],
             'default_priority' => ['required', 'in:low,medium,high,urgent'],
-            'target_hours'     => ['required', 'integer', 'min:1'],
-            'description'      => ['nullable', 'string', 'max:255'],
+            'target_hours' => ['required', 'integer', 'min:1'],
+            'description' => ['nullable', 'string', 'max:255'],
         ];
     }
 
@@ -38,13 +39,13 @@ class StoreIssueCategoryRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required'             => 'Category name is required.',
-            'name.unique'               => 'Category name is already in use. Please use a different name.',
+            'name.required' => 'Category name is required.',
+            'name.unique' => 'Category name is already in use. Please use a different name.',
             'default_priority.required' => 'Priority is required.',
-            'default_priority.in'       => 'Priority is required.',
-            'target_hours.required'     => 'Target time must be greater than 0 hours.',
-            'target_hours.integer'      => 'Target time must be greater than 0 hours.',
-            'target_hours.min'          => 'Target time must be greater than 0 hours.',
+            'default_priority.in' => 'Priority is required.',
+            'target_hours.required' => 'Target time must be greater than 0 hours.',
+            'target_hours.integer' => 'Target time must be greater than 0 hours.',
+            'target_hours.min' => 'Target time must be greater than 0 hours.',
         ];
     }
 }
