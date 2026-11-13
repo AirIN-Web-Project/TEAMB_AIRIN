@@ -18,7 +18,7 @@
 
     {{-- Feature badge + page heading + status badge --}}
     <div class="feature-badge" id="feature-label">FEATURE 2 / ADMIN • FR-02</div>
-    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 4px; flex-wrap: wrap;">
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 4px; flex-wrap: wrap;">
         <h1 class="page-heading" style="margin: 0;">Edit issue category</h1>
         <x-status-badge :active="$category->is_active" id="title-status-badge" />
     </div>
@@ -134,11 +134,11 @@
                     </svg>
                     <div>
                         @if ($category->is_active)
-                            <div style="font-size: .88rem; font-weight: 600; color: #1e40af; margin-bottom: 4px;">Category stays active</div>
-                            <div style="font-size: .8rem; color: #1e3a8a; line-height: 1.5;">Changes are saved after you select Save changes. To hide the category from new reports, use Deactivate in the category list.</div>
+                            <div style="font-size: .9rem; font-weight: 600; color: #2563eb; margin-bottom: 4px;">Category stays active</div>
+                            <div style="font-size: .82rem; color: #475569; line-height: 1.55;">Changes are saved after you select Save changes. To hide the category from new reports, use Deactivate in the category list.</div>
                         @else
-                            <div style="font-size: .88rem; font-weight: 600; color: #1e40af; margin-bottom: 4px;">Category is inactive</div>
-                            <div style="font-size: .8rem; color: #1e3a8a; line-height: 1.5;">Changes are saved after you select Save changes. Inactive categories remain hidden from new reports.</div>
+                            <div style="font-size: .9rem; font-weight: 600; color: #2563eb; margin-bottom: 4px;">Category is inactive</div>
+                            <div style="font-size: .82rem; color: #475569; line-height: 1.55;">Changes are saved after you select Save changes. This category stays hidden from new reports until it is activated again.</div>
                         @endif
                     </div>
                 </div>
@@ -178,11 +178,9 @@
                 @endif
             </p>
 
-            <hr class="info-divider" style="border: none; border-top: 1px solid #f1f5f9; margin: 16px 0;">
-
             {{-- Current Priority and Target --}}
-            <div class="info-section">
-                <div class="info-title" style="font-size: .8rem; font-weight: 600; color: #334155; margin-bottom: 8px;">
+            <div class="info-section" style="margin-bottom: 18px;">
+                <div class="info-title" style="font-size: .88rem; font-weight: 600; color: #0f172a; margin-bottom: 10px;">
                     Current priority and target
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
@@ -193,11 +191,9 @@
                 </div>
             </div>
 
-            <hr class="info-divider" style="border: none; border-top: 1px solid #f1f5f9; margin: 16px 0;">
-
             {{-- History is preserved --}}
             <div class="info-section" style="margin-bottom: 0;">
-                <div class="info-title" style="font-size: .8rem; font-weight: 600; color: #334155; margin-bottom: 6px;">
+                <div class="info-title" style="font-size: .88rem; font-weight: 600; color: #0f172a; margin-bottom: 6px;">
                     History is preserved
                 </div>
                 <p class="info-text">
