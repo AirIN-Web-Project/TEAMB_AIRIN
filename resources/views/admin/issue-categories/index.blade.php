@@ -140,7 +140,7 @@
                             {{-- Actions --}}
                             <td style="padding: 16px 24px;">
                                 <div style="display: flex; align-items: center; gap: 14px;">
-                                    <a href="#" class="action-link" style="color: #2563eb; font-size: 0.85rem; font-weight: 500; text-decoration: none;">Edit</a>
+                                    <a href="{{ route('admin.issue-categories.edit', $category) }}" class="action-link" id="btn-edit-{{ $category->id }}" style="color: #2563eb; font-size: 0.85rem; font-weight: 500; text-decoration: none;">Edit</a>
                                     @if ($category->is_active)
                                         <a href="#" class="action-link" style="color: #dc2626; font-size: 0.85rem; font-weight: 500; text-decoration: none;">Deactivate</a>
                                     @else

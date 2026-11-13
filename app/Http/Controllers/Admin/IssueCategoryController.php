@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreIssueCategoryRequest;
+use App\Http\Requests\UpdateIssueCategoryRequest;
 use App\Models\IssueCategory;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -77,5 +78,34 @@ class IssueCategoryController extends Controller
         $inactiveCount = IssueCategory::where('is_active', false)->count();
 
         return view('admin.issue-categories.index', compact('categories', 'activeCount', 'inactiveCount'));
+    }
+
+    /**
+     * Show the form for editing the specified issue category (PBI-07).
+     */
+    public function edit(IssueCategory $issueCategory): View
+    {
+        return view('admin.issue-categories.edit', [
+            'category' => $issueCategory,
+            'issueCategory' => $issueCategory,
+        ]);
+    }
+
+    /**
+     * Update the specified issue category in the database (PBI-07).
+     * Edit does NOT change the is_active status.
+     */
+    public function update(UpdateIssueCategoryRequest $request, IssueCategory $issueCategory): RedirectResponse
+    {
+        $issueCategory->update([
+            'name' => $request->validated('name'),
+            'description' => $request->validated('description'),
+            'default_priority' => $request->validated('default_priority'),
+            'target_hours' => $request->validated('target_hours'),
+        ]);
+
+        return redirect()
+            ->route('admin.issue-categories.index')
+            ->with('success', 'Category updated successfully.');
     }
 }

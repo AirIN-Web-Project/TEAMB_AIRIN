@@ -208,6 +208,9 @@
         .select-wrapper::after { content: ''; position: absolute; right: 13px; top: 50%; transform: translateY(-50%); width: 0; height: 0; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 6px solid #6b7280; pointer-events: none; }
 
         .form-error { font-size: .78rem; color: #ef4444; margin-top: 5px; }
+        .form-hint  { font-size: .78rem; color: #6b7280; margin-top: 5px; }
+        .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        @media (max-width: 640px) { .form-row-2 { grid-template-columns: 1fr; } }
 
         .alert-error   { background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 11px 16px; font-size: .83rem; color: #dc2626; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
         .alert-success { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 11px 16px; font-size: .83rem; color: #15803d; margin-bottom: 18px; display: flex; align-items: center; gap: 8px; }
