@@ -65,9 +65,9 @@ class EditIssueCategoryTest extends TestCase
             ->assertRedirect(route('login'));
 
         $this->put(route('admin.issue-categories.update', $category), [
-            'name'             => 'New Name',
+            'name' => 'New Name',
             'default_priority' => 'high',
-            'target_hours'     => 12,
+            'target_hours' => 12,
         ])->assertRedirect(route('login'));
     }
 
@@ -82,9 +82,9 @@ class EditIssueCategoryTest extends TestCase
 
         $this->actingAs($user)
             ->put(route('admin.issue-categories.update', $category), [
-                'name'             => 'New Name',
+                'name' => 'New Name',
                 'default_priority' => 'high',
-                'target_hours'     => 12,
+                'target_hours' => 12,
             ])->assertForbidden();
     }
 
@@ -98,9 +98,9 @@ class EditIssueCategoryTest extends TestCase
 
         $this->actingAs($admin)
             ->put('/admin/issue-categories/999999', [
-                'name'             => 'New Name',
+                'name' => 'New Name',
                 'default_priority' => 'high',
-                'target_hours'     => 12,
+                'target_hours' => 12,
             ])->assertNotFound();
     }
 
@@ -110,11 +110,11 @@ class EditIssueCategoryTest extends TestCase
     {
         $admin = $this->adminUser();
         $category = $this->createCategory([
-            'name'             => 'Pipe Leak',
-            'description'      => 'Leak on main distribution pipe',
+            'name' => 'Pipe Leak',
+            'description' => 'Leak on main distribution pipe',
             'default_priority' => 'urgent',
-            'target_hours'     => 6,
-            'is_active'        => true,
+            'target_hours' => 6,
+            'is_active' => true,
         ]);
 
         $response = $this->actingAs($admin)->get(route('admin.issue-categories.edit', $category));
@@ -154,7 +154,7 @@ class EditIssueCategoryTest extends TestCase
     {
         $admin = $this->adminUser();
         $category = $this->createCategory([
-            'name'      => 'Smelly Water',
+            'name' => 'Smelly Water',
             'is_active' => false,
         ]);
 
@@ -172,30 +172,30 @@ class EditIssueCategoryTest extends TestCase
     {
         $admin = $this->adminUser();
         $category = $this->createCategory([
-            'name'             => 'Old Name',
-            'description'      => 'Old description',
+            'name' => 'Old Name',
+            'description' => 'Old description',
             'default_priority' => 'low',
-            'target_hours'     => 48,
-            'is_active'        => true,
+            'target_hours' => 48,
+            'is_active' => true,
         ]);
 
         $response = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
-            'name'             => 'Updated Name',
-            'description'      => 'Updated description',
+            'name' => 'Updated Name',
+            'description' => 'Updated description',
             'default_priority' => 'high',
-            'target_hours'     => 12,
+            'target_hours' => 12,
         ]);
 
         $response->assertRedirect(route('admin.issue-categories.index'));
         $response->assertSessionHas('success', 'Category updated successfully.');
 
         $this->assertDatabaseHas('issue_categories', [
-            'id'               => $category->id,
-            'name'             => 'Updated Name',
-            'description'      => 'Updated description',
+            'id' => $category->id,
+            'name' => 'Updated Name',
+            'description' => 'Updated description',
             'default_priority' => 'high',
-            'target_hours'     => 12,
-            'is_active'        => true,
+            'target_hours' => 12,
+            'is_active' => true,
         ]);
     }
 
@@ -203,24 +203,24 @@ class EditIssueCategoryTest extends TestCase
     {
         $admin = $this->adminUser();
         $category = $this->createCategory([
-            'name'             => 'Turbid Water',
+            'name' => 'Turbid Water',
             'default_priority' => 'medium',
-            'target_hours'     => 24,
+            'target_hours' => 24,
         ]);
 
         $response = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
-            'name'             => 'Turbid Water', // Same name
-            'description'      => 'Updated text',
+            'name' => 'Turbid Water', // Same name
+            'description' => 'Updated text',
             'default_priority' => 'high',
-            'target_hours'     => 10,
+            'target_hours' => 10,
         ]);
 
         $response->assertRedirect(route('admin.issue-categories.index'));
         $response->assertSessionHas('success', 'Category updated successfully.');
 
         $this->assertDatabaseHas('issue_categories', [
-            'id'           => $category->id,
-            'name'         => 'Turbid Water',
+            'id' => $category->id,
+            'name' => 'Turbid Water',
             'target_hours' => 10,
         ]);
     }
@@ -234,16 +234,16 @@ class EditIssueCategoryTest extends TestCase
         $response = $this->actingAs($admin)
             ->from(route('admin.issue-categories.edit', $categoryB))
             ->put(route('admin.issue-categories.update', $categoryB), [
-                'name'             => 'Existing Category', // duplicate
+                'name' => 'Existing Category', // duplicate
                 'default_priority' => 'medium',
-                'target_hours'     => 24,
+                'target_hours' => 24,
             ]);
 
         $response->assertRedirect(route('admin.issue-categories.edit', $categoryB));
         $response->assertSessionHasErrors('name');
 
         $this->assertDatabaseHas('issue_categories', [
-            'id'   => $categoryB->id,
+            'id' => $categoryB->id,
             'name' => 'Another Category',
         ]);
     }
@@ -254,17 +254,17 @@ class EditIssueCategoryTest extends TestCase
         $category = $this->createCategory();
 
         $responseZero = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
-            'name'             => $category->name,
+            'name' => $category->name,
             'default_priority' => 'medium',
-            'target_hours'     => 0,
+            'target_hours' => 0,
         ]);
 
         $responseZero->assertSessionHasErrors('target_hours');
 
         $responseNegative = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
-            'name'             => $category->name,
+            'name' => $category->name,
             'default_priority' => 'medium',
-            'target_hours'     => -5,
+            'target_hours' => -5,
         ]);
 
         $responseNegative->assertSessionHasErrors('target_hours');
@@ -276,10 +276,10 @@ class EditIssueCategoryTest extends TestCase
         $category = $this->createCategory();
 
         $response = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
-            'name'             => 'Valid New Name',
+            'name' => 'Valid New Name',
             'default_priority' => 'urgent',
-            'target_hours'     => 0, // invalid
-            'description'      => 'Preserved Description',
+            'target_hours' => 0, // invalid
+            'description' => 'Preserved Description',
         ]);
 
         $response->assertSessionHasErrors('target_hours');
@@ -295,24 +295,24 @@ class EditIssueCategoryTest extends TestCase
         // Active remains active
         $activeCategory = $this->createCategory(['is_active' => true]);
         $this->actingAs($admin)->put(route('admin.issue-categories.update', $activeCategory), [
-            'name'             => 'Active Updated',
+            'name' => 'Active Updated',
             'default_priority' => 'low',
-            'target_hours'     => 10,
+            'target_hours' => 10,
         ]);
         $this->assertDatabaseHas('issue_categories', [
-            'id'        => $activeCategory->id,
+            'id' => $activeCategory->id,
             'is_active' => true,
         ]);
 
         // Inactive remains inactive
         $inactiveCategory = $this->createCategory(['is_active' => false]);
         $this->actingAs($admin)->put(route('admin.issue-categories.update', $inactiveCategory), [
-            'name'             => 'Inactive Updated',
+            'name' => 'Inactive Updated',
             'default_priority' => 'low',
-            'target_hours'     => 10,
+            'target_hours' => 10,
         ]);
         $this->assertDatabaseHas('issue_categories', [
-            'id'        => $inactiveCategory->id,
+            'id' => $inactiveCategory->id,
             'is_active' => false,
         ]);
     }
@@ -325,11 +325,11 @@ class EditIssueCategoryTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.issue-categories.edit', $category));
 
         $response->assertOk();
-        $response->assertSee('href="' . route('admin.issue-categories.index') . '"', false);
+        $response->assertSee('href="'.route('admin.issue-categories.index').'"', false);
         $response->assertSee('Cancel');
 
         $this->assertDatabaseHas('issue_categories', [
-            'id'   => $category->id,
+            'id' => $category->id,
             'name' => 'Unchanged Name',
         ]);
     }
@@ -342,7 +342,6 @@ class EditIssueCategoryTest extends TestCase
         $response = $this->actingAs($admin)->get(route('admin.issue-categories.index'));
 
         $response->assertOk();
-        $response->assertSee('href="' . route('admin.issue-categories.edit', $category) . '"', false);
+        $response->assertSee('href="'.route('admin.issue-categories.edit', $category).'"', false);
     }
 }
-
