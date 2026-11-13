@@ -162,7 +162,7 @@ class EditIssueCategoryTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('Category is inactive');
-        $response->assertSee('Inactive categories remain hidden from new reports.');
+        $response->assertSee('This category stays hidden from new reports until it is activated again.');
         $response->assertSee('Not available for new reports.');
     }
 
