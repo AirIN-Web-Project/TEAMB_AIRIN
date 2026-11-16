@@ -141,6 +141,7 @@ new #[Title('Report History')] class extends Component {
                             <th scope="col" class="px-4 py-3 text-start font-medium">{{ __('Submitted') }}</th>
                             <th scope="col" class="hidden px-4 py-3 text-start font-medium sm:table-cell">{{ __('Region') }}</th>
                             <th scope="col" class="hidden px-4 py-3 text-start font-medium sm:table-cell">{{ __('Status') }}</th>
+                            <th scope="col" class="px-4 py-3 text-start font-medium">{{ __('Action') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-neutral-200 border-t border-neutral-200 dark:divide-neutral-700 dark:border-neutral-700">
@@ -162,6 +163,12 @@ new #[Title('Report History')] class extends Component {
                                 <td class="hidden whitespace-nowrap px-4 py-3 sm:table-cell">{{ $report->region->name }}</td>
                                 <td class="hidden whitespace-nowrap px-4 py-3 sm:table-cell">
                                     <flux:badge size="sm" :color="$report->status->color()">{{ $report->status->label() }}</flux:badge>
+                                </td>
+                                <td class="whitespace-nowrap px-4 py-3">
+                                    <flux:link :href="route('reports.show', $report)" wire:navigate class="inline-flex items-center gap-1 text-sm" data-test="report-detail-link">
+                                        {{ __('Detail') }}
+                                        <flux:icon.chevron-right variant="micro" />
+                                    </flux:link>
                                 </td>
                             </tr>
                         @endforeach

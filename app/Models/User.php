@@ -33,6 +33,16 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     /**
+     * Delete the user's reports first, which also removes their status history.
+     * MySQL checks report_status_histories.changed_by before cascading the
+     * reports, so a resident who cancelled a report could not be deleted otherwise.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(fn (User $user) => $user->reports()->delete());
+    }
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

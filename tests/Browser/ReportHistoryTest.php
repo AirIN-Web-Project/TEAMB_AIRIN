@@ -25,6 +25,7 @@ class ReportHistoryTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($user) {
             $browser->loginAs($user)
+                ->resize(1280, 800)
                 ->visit('/dashboard')
                 ->clickLink('Report History')
                 ->waitForText('Submitted Reports')
@@ -32,7 +33,24 @@ class ReportHistoryTest extends DuskTestCase
                 ->assertSee('AIR-261011-018')
                 ->assertSee('In Progress')
                 ->assertSee('1 report')
-                ->assertDontSee('AIR-261011-999');
+                ->assertDontSee('AIR-261011-999')
+                ->screenshot('TC.History.001');
+        });
+    }
+
+    public function test_guest_is_sent_to_the_login_page_instead_of_the_report_history(): void
+    {
+        Report::factory()->create(['ticket_number' => 'AIR-261011-018']);
+
+        $this->browse(function (Browser $browser) {
+            $browser->logout()
+                ->resize(1280, 800)
+                ->visit('/reports')
+                ->assertPathIs('/login')
+                ->assertSee('Log in to your account')
+                ->assertDontSee('Submitted Reports')
+                ->assertDontSee('AIR-261011-018')
+                ->screenshot('TC.History.002');
         });
     }
 

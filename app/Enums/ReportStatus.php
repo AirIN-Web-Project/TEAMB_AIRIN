@@ -31,6 +31,23 @@ enum ReportStatus: string
     }
 
     /**
+     * Get the step name shown on the report progress timeline.
+     */
+    public function progressLabel(): string
+    {
+        return match ($this) {
+            self::Pending => __('Report submitted'),
+            self::Accepted => __('Accepted by officer'),
+            self::Rejected => __('Rejected by officer'),
+            self::Assigned => __('Assigned to technician'),
+            self::InProgress => __('Repair in progress'),
+            self::Completed => __('Repair completed'),
+            self::Closed => __('Report closed'),
+            self::Cancelled => __('Report cancelled'),
+        };
+    }
+
+    /**
      * Get the Flux badge color for the status.
      */
     public function color(): string
