@@ -142,7 +142,11 @@
                                 <div style="display: flex; align-items: center; gap: 14px;">
                                     <a href="{{ route('admin.issue-categories.edit', $category) }}" class="action-link" id="btn-edit-{{ $category->id }}" style="color: #2563eb; font-size: 0.85rem; font-weight: 500; text-decoration: none;">Edit</a>
                                     @if ($category->is_active)
-                                        <a href="#" class="action-link" style="color: #dc2626; font-size: 0.85rem; font-weight: 500; text-decoration: none;">Deactivate</a>
+                                        <button type="button"
+                                                class="action-link"
+                                                id="btn-deactivate-{{ $category->id }}"
+                                                data-open-dialog="deactivate-dialog-{{ $category->id }}"
+                                                style="background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; color: #dc2626; font-size: 0.85rem; font-weight: 500;">Deactivate</button>
                                     @else
                                         <span style="color: #9ca3af; font-size: 0.85rem; font-weight: 500; cursor: not-allowed;">Inactive</span>
                                     @endif
@@ -192,5 +196,89 @@
     <div style="margin-top: 14px; font-size: 0.8rem; color: #94a3b8;">
         Inactive categories are not available for new reports. Categories on previous reports remain stored.
     </div>
+
+    {{-- Deactivate confirmation modals (PBI-08): one native <dialog> per active category on this page --}}
+    @php
+        $priorityLabelsId = ['urgent' => 'Darurat', 'high' => 'Tinggi', 'medium' => 'Sedang', 'low' => 'Rendah'];
+    @endphp
+    @foreach ($categories as $category)
+        @if ($category->is_active)
+            <dialog class="confirm-dialog" id="deactivate-dialog-{{ $category->id }}" aria-labelledby="deactivate-title-{{ $category->id }}">
+                <div class="confirm-dialog-body">
+                    <div class="confirm-dialog-top">
+                        <div class="confirm-dialog-icon" aria-hidden="true">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+                                <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+                            </svg>
+                        </div>
+                        <button type="button" class="confirm-dialog-close" data-close-dialog aria-label="Tutup">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+                        </button>
+                    </div>
+
+                    <h2 class="confirm-dialog-title" id="deactivate-title-{{ $category->id }}">Nonaktifkan kategori ini?</h2>
+                    <p class="confirm-dialog-subtitle">{{ $category->name }} tidak lagi dapat dipilih warga pada formulir laporan baru.</p>
+
+                    <div class="confirm-dialog-summary">
+                        <div class="confirm-dialog-summary-name">{{ $category->name }}</div>
+                        <div class="confirm-dialog-summary-meta">Prioritas {{ $priorityLabelsId[$category->default_priority] ?? ucfirst($category->default_priority) }} • Target penanganan {{ $category->target_hours }} jam</div>
+                        <span class="pill pill-active"><span class="pill-dot"></span>Aktif</span>
+                    </div>
+
+                    <p class="confirm-dialog-note">Status kategori menjadi Nonaktif. Kategori pada laporan terdahulu tetap tersimpan dan dapat dilihat. Tidak ada riwayat laporan yang dihapus.</p>
+
+                    <form method="POST" action="{{ route('admin.issue-categories.deactivate', $category) }}" class="confirm-dialog-actions">
+                        @csrf
+                        @method('PATCH')
+                        <button type="button" class="btn btn-outline" data-close-dialog id="btn-cancel-deactivate-{{ $category->id }}">Batal</button>
+                        <button type="submit" class="btn btn-danger" id="btn-confirm-deactivate-{{ $category->id }}">Nonaktifkan kategori</button>
+                    </form>
+                </div>
+            </dialog>
+        @endif
+    @endforeach
+
+    <style>
+        .confirm-dialog { border: none; border-radius: 14px; padding: 0; width: min(540px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(15, 23, 42, .25); color: #0f172a; }
+        .confirm-dialog::backdrop { background: rgba(15, 23, 42, .45); }
+        .confirm-dialog-body { padding: 28px; }
+        .confirm-dialog-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
+        .confirm-dialog-icon { width: 44px; height: 44px; border-radius: 10px; background: #fef2f2; color: #dc2626; display: flex; align-items: center; justify-content: center; }
+        .confirm-dialog-close { background: none; border: none; padding: 4px; cursor: pointer; color: #64748b; border-radius: 6px; line-height: 0; }
+        .confirm-dialog-close:hover { background: #f1f5f9; color: #0f172a; }
+        .confirm-dialog-title { font-size: 1.3rem; font-weight: 700; margin: 0 0 8px; }
+        .confirm-dialog-subtitle { font-size: .9rem; color: #475569; margin: 0 0 18px; line-height: 1.5; }
+        .confirm-dialog-summary { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+        .confirm-dialog-summary-name { font-size: 1rem; font-weight: 600; margin-bottom: 6px; }
+        .confirm-dialog-summary-meta { font-size: .8rem; color: #64748b; margin-bottom: 10px; }
+        .confirm-dialog-note { font-size: .84rem; color: #475569; line-height: 1.55; margin: 0 0 20px; }
+        .confirm-dialog-actions { display: flex; justify-content: flex-end; gap: 12px; }
+        .btn-outline { background: #fff; color: #0f172a; border: 1px solid #cbd5e1; }
+        .btn-outline:hover { background: #f8fafc; }
+        .btn-danger { background: #dc2626; color: #fff; }
+        .btn-danger:hover { background: #b91c1c; }
+    </style>
+
+    <script>
+        // Open/close the deactivate dialogs. Esc is handled natively by <dialog>.
+        document.querySelectorAll('[data-open-dialog]').forEach(function (trigger) {
+            trigger.addEventListener('click', function () {
+                var dialog = document.getElementById(trigger.dataset.openDialog);
+                if (dialog) { dialog.showModal(); }
+            });
+        });
+
+        document.querySelectorAll('dialog.confirm-dialog').forEach(function (dialog) {
+            dialog.querySelectorAll('[data-close-dialog]').forEach(function (button) {
+                button.addEventListener('click', function () { dialog.close(); });
+            });
+
+            // Click on the backdrop (outside the dialog box) closes it.
+            dialog.addEventListener('click', function (event) {
+                if (event.target === dialog) { dialog.close(); }
+            });
+        });
+    </script>
 
 </x-layouts.admin>

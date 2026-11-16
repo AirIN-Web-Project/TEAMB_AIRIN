@@ -108,4 +108,25 @@ class IssueCategoryController extends Controller
             ->route('admin.issue-categories.index')
             ->with('success', 'Category updated successfully.');
     }
+
+    /**
+     * Deactivate the specified issue category (PBI-08).
+     * Only flips is_active to false; the record is never deleted, so categories
+     * recorded on previous reports stay intact. Calling it on an already
+     * inactive category is a safe no-op.
+     */
+    public function deactivate(IssueCategory $issueCategory): RedirectResponse
+    {
+        if (! $issueCategory->is_active) {
+            return redirect()
+                ->route('admin.issue-categories.index')
+                ->with('success', 'Category is already inactive.');
+        }
+
+        $issueCategory->update(['is_active' => false]);
+
+        return redirect()
+            ->route('admin.issue-categories.index')
+            ->with('success', 'Category deactivated successfully.');
+    }
 }

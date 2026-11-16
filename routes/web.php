@@ -11,7 +11,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 
 // Admin routes — protected by auth and the admin role check.
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Issue Categories — PBI-05 (create/store), PBI-06 (index), PBI-07 (edit/update)
+    // Issue Categories — PBI-05 (create/store), PBI-06 (index), PBI-07 (edit/update), PBI-08 (deactivate)
     Route::get('issue-categories', [IssueCategoryController::class, 'index'])
         ->name('issue-categories.index');
     Route::get('issue-categories/create', [IssueCategoryController::class, 'create'])
@@ -22,6 +22,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->name('issue-categories.edit');
     Route::put('issue-categories/{issue_category}', [IssueCategoryController::class, 'update'])
         ->name('issue-categories.update');
+    Route::patch('issue-categories/{issue_category}/deactivate', [IssueCategoryController::class, 'deactivate'])
+        ->name('issue-categories.deactivate');
 });
 
 require __DIR__.'/settings.php';
