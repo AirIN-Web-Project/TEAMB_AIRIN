@@ -40,8 +40,19 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        foreach (['North Region', 'Central Region', 'South Region'] as $name) {
-            Region::firstOrCreate(['name' => $name]);
+        foreach ([
+            'Jawa Tengah' => ['Semarang', 'Surakarta', 'Magelang', 'Pekalongan', 'Tegal', 'Salatiga'],
+            'Jawa Barat' => ['Bandung', 'Bekasi', 'Depok', 'Cirebon', 'Bogor', 'Sukabumi', 'Tasikmalaya'],
+            'Jawa Timur' => ['Surabaya', 'Malang', 'Kediri', 'Madiun', 'Batu'],
+            'Daerah Istimewa Yogyakarta' => ['Yogyakarta', 'Bantul', 'Sleman', 'Kulon Progo'],
+            'DKI Jakarta' => ['Jakarta Pusat', 'Jakarta Utara', 'Jakarta Barat', 'Jakarta Selatan', 'Jakarta Timur'],
+        ] as $province => $cities) {
+            foreach ($cities as $city) {
+                Region::firstOrCreate(
+                    ['name' => $city],
+                    ['province' => $province],
+                );
+            }
         }
     }
 }

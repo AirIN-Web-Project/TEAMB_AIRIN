@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Region extends Model
 {
-    protected $fillable = ['name'];
+    protected $fillable = ['name', 'province'];
 
     public function technicians(): HasMany
     {
