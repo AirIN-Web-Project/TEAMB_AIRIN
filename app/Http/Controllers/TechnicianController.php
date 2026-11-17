@@ -16,6 +16,7 @@ class TechnicianController extends Controller
     public function create(): View
     {
         return view('pages.technicians.create', [
+            'provinces' => Region::query()->whereNotNull('province')->distinct()->orderBy('province')->pluck('province'),
             'regions' => Region::query()->orderBy('name')->get(),
         ]);
     }
@@ -43,7 +44,7 @@ class TechnicianController extends Controller
         });
 
         return redirect()
-            ->route('admin.technicians.index')
+            ->route('technicians.index')
             ->with('success', 'Technician added successfully.');
     }
 }

@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <title>@yield('title', 'AirIN Admin')</title>
+        <title>@isset($pageTitle){{ $pageTitle }}@else @yield('title', 'AirIN Admin') @endisset</title>
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
@@ -29,10 +29,10 @@
                         <a href="#" class="flex items-center gap-3 rounded-md px-3 py-2.5 text-slate-300 hover:bg-slate-800">
                             <span aria-hidden="true">♧</span> Manage Regions
                         </a>
-                        <a href="{{ route('admin.technicians.index') }}" @class([
+                        <a href="{{ route('technicians.index') }}" @class([
                             'flex items-center gap-3 rounded-md px-3 py-2.5',
-                            'bg-blue-600 text-white' => request()->routeIs('admin.technicians.*'),
-                            'text-slate-300 hover:bg-slate-800' => ! request()->routeIs('admin.technicians.*'),
+                            'bg-blue-600 text-white' => request()->routeIs('technicians.*', 'admin.technicians.*'),
+                            'text-slate-300 hover:bg-slate-800' => ! request()->routeIs('technicians.*', 'admin.technicians.*'),
                         ])>
                             <span aria-hidden="true">⚒</span> Manage Technicians
                             <span class="ml-auto size-1.5 rounded-full bg-blue-300"></span>
@@ -52,19 +52,44 @@
             <main class="min-w-0 flex-1 lg:ml-56">
                 <header class="flex min-h-[62px] items-center justify-between border-b border-slate-200 bg-white px-5 py-3 sm:px-7">
                     <div>
-                        <h1 class="text-sm font-semibold">@yield('top-title', 'Add Technician')</h1>
-                        <p class="mt-0.5 text-[10px] text-slate-500">@yield('breadcrumb', 'Manage Technicians / Add Technician')</p>
+                        <h1 class="text-sm font-semibold">@isset($topTitle){{ $topTitle }}@else @yield('top-title', 'Add Technician') @endisset</h1>
+                        <p class="mt-0.5 text-[10px] text-slate-500">@isset($breadcrumb){{ $breadcrumb }}@else @yield('breadcrumb', 'Manage Technicians / Add Technician') @endisset</p>
                     </div>
-                    <a href="{{ route('admin.technicians.index') }}" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-[10px] font-medium hover:bg-slate-50">
-                        <svg aria-hidden="true" class="size-3" viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5M5 8h8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                        Back to Technicians
-                    </a>
+                    @if (isset($headerActionUrl))
+                        <a href="{{ $headerActionUrl }}" @class([
+                            'inline-flex items-center gap-2 rounded-md px-3 py-2 text-[10px] font-medium',
+                            'bg-blue-600 text-white hover:bg-blue-700' => ($headerActionLabel ?? '') === 'Add Technician',
+                            'border border-slate-300 hover:bg-slate-50' => ($headerActionLabel ?? '') !== 'Add Technician',
+                        ])>
+                            @if (($headerActionLabel ?? '') === 'Add Technician')
+                                <span aria-hidden="true">+</span>
+                            @else
+                                <svg aria-hidden="true" class="size-3" viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5M5 8h8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            @endif
+                            {{ $headerActionLabel }}
+                        </a>
+                    @else
+                        <a href="{{ route('technicians.index') }}" class="inline-flex items-center gap-2 rounded-md border border-slate-300 px-3 py-2 text-[10px] font-medium hover:bg-slate-50">
+                            <svg aria-hidden="true" class="size-3" viewBox="0 0 16 16" fill="none"><path d="M10 3 5 8l5 5M5 8h8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            Back to Technicians
+                        </a>
+                    @endif
                 </header>
 
                 <div class="mx-auto max-w-6xl px-5 py-7 sm:px-7">
                     @yield('content')
+                    {{ $slot ?? '' }}
                 </div>
             </main>
         </div>
+
+        @persist('toast')
+            <flux:toast.group>
+                <flux:toast />
+            </flux:toast.group>
+        @endpersist
+
+        @stack('scripts')
+        @fluxScripts
     </body>
 </html>

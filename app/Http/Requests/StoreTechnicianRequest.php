@@ -26,7 +26,12 @@ class StoreTechnicianRequest extends FormRequest
                 Rule::unique('technicians', 'email'),
                 Rule::unique('users', 'email'),
             ],
-            'region_id' => ['required', 'integer', Rule::exists('regions', 'id')],
+            'province' => ['required', 'string', Rule::exists('regions', 'province')],
+            'region_id' => [
+                'required',
+                'integer',
+                Rule::exists('regions', 'id')->where('province', $this->input('province')),
+            ],
         ];
     }
 
@@ -41,8 +46,10 @@ class StoreTechnicianRequest extends FormRequest
             'email.required' => 'E-mail is required.',
             'email.email' => 'Enter a valid e-mail address.',
             'email.unique' => 'This e-mail is already in use. Enter a different e-mail.',
+            'province.required' => 'Select a province.',
+            'province.exists' => 'Select a valid province.',
             'region_id.required' => 'Select an assigned region.',
-            'region_id.exists' => 'Select an assigned region.',
+            'region_id.exists' => 'Select a city or regency in the selected province.',
         ];
     }
 }

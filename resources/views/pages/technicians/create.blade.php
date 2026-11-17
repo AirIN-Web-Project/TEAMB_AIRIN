@@ -12,7 +12,7 @@
     </div>
 
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1.9fr)_minmax(260px,1fr)]">
-        <form method="POST" action="{{ route('admin.technicians.store') }}" novalidate class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+        <form method="POST" action="{{ route('technicians.store') }}" novalidate class="rounded-lg border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
             @csrf
             <div class="mb-5 flex items-center justify-between">
                 <h3 class="text-sm font-semibold">Technician Details</h3>
@@ -48,16 +48,34 @@
                 </div>
 
                 <div>
-                    <label for="region_id" class="mb-1.5 block text-[10px] font-medium">Assigned Region *</label>
-                    <select id="region_id" name="region_id" required
+                    <label for="province" class="mb-1.5 block text-[10px] font-medium">Province *</label>
+                    <select id="province" name="province" required
+                        @class([
+                            'w-full rounded-md border bg-white px-2.5 py-2 text-[10px] outline-none focus:ring-2',
+                            'border-red-500 focus:ring-red-100' => $errors->has('province'),
+                            'border-slate-300 focus:border-blue-500 focus:ring-blue-100' => ! $errors->has('province'),
+                        ])>
+                        <option value="">Select a province</option>
+                        @foreach ($provinces as $province)
+                            <option value="{{ $province }}" @selected(old('province') === $province)>{{ $province }}</option>
+                        @endforeach
+                    </select>
+                    @error('province')
+                        <p class="mt-1 text-[9px] text-red-600">{{ $message }}</p>
+                    @enderror
+                </div>
+
+                <div>
+                    <label for="region_id" class="mb-1.5 block text-[10px] font-medium">City / Regency *</label>
+                    <select id="region_id" name="region_id" required disabled
                         @class([
                             'w-full rounded-md border bg-white px-2.5 py-2 text-[10px] outline-none focus:ring-2',
                             'border-red-500 focus:ring-red-100' => $errors->has('region_id'),
                             'border-slate-300 focus:border-blue-500 focus:ring-blue-100' => ! $errors->has('region_id'),
                         ])>
-                        <option value="">Select a region</option>
+                        <option value="">Select a province first</option>
                         @foreach ($regions as $region)
-                            <option value="{{ $region->id }}" @selected(old('region_id') == $region->id)>{{ $region->name }}</option>
+                            <option value="{{ $region->id }}" data-province="{{ $region->province }}" @selected(old('region_id') == $region->id)>{{ $region->name }}</option>
                         @endforeach
                     </select>
                     @error('region_id')
@@ -92,3 +110,31 @@
         </aside>
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        (() => {
+            const provinceSelect = document.getElementById('province');
+            const citySelect = document.getElementById('region_id');
+            if (!provinceSelect || !citySelect) return;
+
+            const updateCities = () => {
+                const province = provinceSelect.value;
+                let selectedCityIsVisible = false;
+
+                for (const option of citySelect.options) {
+                    if (!option.value) continue;
+                    option.hidden = option.dataset.province !== province;
+                    if (option.selected && !option.hidden) selectedCityIsVisible = true;
+                }
+
+                citySelect.disabled = province === '';
+                if (!selectedCityIsVisible) citySelect.value = '';
+                citySelect.options[0].textContent = province ? 'Select a city or regency' : 'Select a province first';
+            };
+
+            provinceSelect.addEventListener('change', updateCities);
+            updateCities();
+        })();
+    </script>
+@endpush
