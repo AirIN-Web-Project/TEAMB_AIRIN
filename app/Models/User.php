@@ -6,6 +6,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -52,7 +53,11 @@ class User extends Authenticatable
      */
     protected static function booted(): void
     {
-        static::deleting(fn (User $user) => $user->reports()->delete());
+        static::deleting(function (User $user) {
+            if (method_exists($user, 'reports')) {
+                $user->reports()->delete();
+            }
+        });
     }
 
     /**
@@ -72,6 +77,11 @@ class User extends Authenticatable
     public function region(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'region_id');
+    }
+
+    public function technician(): HasOne
+    {
+        return $this->hasOne(Technician::class);
     }
 
     /**
@@ -102,7 +112,7 @@ class User extends Authenticatable
      */
     public function initials(): string
     {
-        $initials = Str::initials($this->name, true);
+        $initials = Str::initials((string) $this->name, true);
 
         return Str::length($initials) > 1
             ? Str::substr($initials, 0, 1).Str::substr($initials, -1)

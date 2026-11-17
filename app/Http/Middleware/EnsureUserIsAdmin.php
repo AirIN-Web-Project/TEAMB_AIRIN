@@ -19,7 +19,11 @@ class EnsureUserIsAdmin
             return redirect()->route('login');
         }
 
-        if (! $request->user()->isAdmin()) {
+        $isAdmin = method_exists($request->user(), 'isAdmin')
+            ? $request->user()->isAdmin()
+            : $request->user()->role === 'admin';
+
+        if (! $isAdmin && $request->user()->role !== 'admin') {
             abort(403, 'Unauthorized.');
         }
 
