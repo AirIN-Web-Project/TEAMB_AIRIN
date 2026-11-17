@@ -2,20 +2,14 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Region;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 class RegistrationTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->skipUnlessFortifyHas(Features::registration());
-    }
 
     public function test_registration_screen_can_be_rendered(): void
     {
@@ -24,18 +18,22 @@ class RegistrationTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_new_users_can_register(): void
+    public function test_new_residents_can_register(): void
     {
+        $region = Region::factory()->create();
+
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
+            'region_id' => $region->id,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('login', absolute: false));
 
-        $this->assertAuthenticated();
+        $this->assertGuest();
+        $this->assertSame('resident', User::firstWhere('email', 'test@example.com')->role);
     }
 }

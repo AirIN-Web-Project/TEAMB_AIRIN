@@ -17,16 +17,16 @@ class ReportHistoryTest extends DuskTestCase
     {
         $user = User::factory()->create();
 
-        Report::factory()->for($user, 'resident')->create([
+        $report = Report::factory()->for($user, 'resident')->create([
             'ticket_number' => 'AIR-261011-018',
             'status' => ReportStatus::InProgress,
         ]);
         Report::factory()->create(['ticket_number' => 'AIR-261011-999']);
 
-        $this->browse(function (Browser $browser) use ($user) {
+        $this->browse(function (Browser $browser) use ($user, $report) {
             $browser->loginAs($user)
                 ->resize(1280, 800)
-                ->visit('/dashboard')
+                ->visit('/reports/'.$report->id)
                 ->clickLink('Report History')
                 ->waitForText('Submitted Reports')
                 ->assertPathIs('/reports')
@@ -47,7 +47,7 @@ class ReportHistoryTest extends DuskTestCase
                 ->resize(1280, 800)
                 ->visit('/reports')
                 ->assertPathIs('/login')
-                ->assertSee('Log in to your account')
+                ->assertSee('Sign In to Dashboard')
                 ->assertDontSee('Submitted Reports')
                 ->assertDontSee('AIR-261011-018')
                 ->screenshot('TC.History.002');
