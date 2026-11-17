@@ -8,7 +8,7 @@ use Tests\DuskTestCase;
 
 class Pbi02ViewFilterRegionTest extends DuskTestCase
 {
-    public function testTcPbi02_001_SearchAndFilterRegionPositive(): void
+    public function test_tc_pbi02_001_search_and_filter_region_positive(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
 
@@ -23,7 +23,7 @@ class Pbi02ViewFilterRegionTest extends DuskTestCase
         });
     }
 
-    public function testTcPbi02_002_SearchRegionNegativeNotFound(): void
+    public function test_tc_pbi02_002_search_region_negative_not_found(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
 

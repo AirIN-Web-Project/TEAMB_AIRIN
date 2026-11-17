@@ -9,7 +9,7 @@ use Tests\DuskTestCase;
 
 class Pbi03UpdateRegionTest extends DuskTestCase
 {
-    public function testTcPbi03_001_UpdateRegionPositive(): void
+    public function test_tc_pbi03_001_update_region_positive(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
         $region = Region::create([
@@ -34,7 +34,7 @@ class Pbi03UpdateRegionTest extends DuskTestCase
         $region->delete();
     }
 
-    public function testTcPbi03_002_UpdateRegionNegativeDuplicateCode(): void
+    public function test_tc_pbi03_002_update_region_negative_duplicate_code(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
         $region = Region::create([

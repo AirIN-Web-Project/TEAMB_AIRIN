@@ -9,7 +9,7 @@ use Tests\DuskTestCase;
 
 class Pbi01CreateRegionTest extends DuskTestCase
 {
-    public function testTcPbi01_001_CreateRegionPositive(): void
+    public function test_tc_pbi01_001_create_region_positive(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
         Region::where('code', 'DSK-DUSK')->delete();
@@ -29,7 +29,7 @@ class Pbi01CreateRegionTest extends DuskTestCase
         });
     }
 
-    public function testTcPbi01_002_CreateRegionNegativeDuplicateCode(): void
+    public function test_tc_pbi01_002_create_region_negative_duplicate_code(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
 
