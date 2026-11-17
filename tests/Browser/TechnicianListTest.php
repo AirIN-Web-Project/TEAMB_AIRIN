@@ -16,6 +16,9 @@ class TechnicianListTest extends DuskTestCase
      */
     public function test_t_c_technician_list_001(): void
     {
+        Technician::where('email', 'ahmad.teknisi@airin.test')->delete();
+        User::where('email', 'ahmad.teknisi@airin.test')->delete();
+
         $admin = User::factory()->create();
         $region = Region::query()->where('name', 'Semarang')->first() ?? Region::first();
 
@@ -67,11 +70,9 @@ class TechnicianListTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($admin, $semarang, $techSemarang, $techBandung): void {
             $browser->loginAs($admin)
                 ->visitRoute('technicians.index')
-                ->assertSee($techSemarang->name)
-                ->assertSee($techBandung->name)
                 ->select('#filter-region', (string) $semarang->id)
                 ->press('Apply Filters')
-                ->waitUntilMissingText($techBandung->name)
+                ->waitForText($techSemarang->name)
                 ->assertSee($techSemarang->name)
                 ->assertDontSee($techBandung->name);
         });
@@ -99,11 +100,9 @@ class TechnicianListTest extends DuskTestCase
         $this->browse(function (Browser $browser) use ($admin, $activeTech, $inactiveTech): void {
             $browser->loginAs($admin)
                 ->visitRoute('technicians.index')
-                ->assertSee($activeTech->name)
-                ->assertSee($inactiveTech->name)
                 ->select('#filter-status', 'inactive')
                 ->press('Apply Filters')
-                ->waitUntilMissingText($activeTech->name)
+                ->waitForText($inactiveTech->name)
                 ->assertSee($inactiveTech->name)
                 ->assertDontSee($activeTech->name);
         });

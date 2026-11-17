@@ -16,9 +16,7 @@ class DeactivateTechnicianTest extends DuskTestCase
     public function test_t_c_deactivate_technician_001(): void
     {
         $admin = User::factory()->create();
-        $technician = Technician::factory()->create([
-            'is_active' => true,
-        ]);
+        $technician = Technician::query()->where('is_active', true)->first() ?? Technician::factory()->create(['is_active' => true]);
 
         $this->browse(function (Browser $browser) use ($admin, $technician): void {
             $browser->loginAs($admin)
@@ -49,9 +47,7 @@ class DeactivateTechnicianTest extends DuskTestCase
     public function test_t_c_deactivate_technician_002(): void
     {
         $admin = User::factory()->create();
-        $technician = Technician::factory()->create([
-            'is_active' => true,
-        ]);
+        $technician = Technician::query()->where('is_active', true)->first() ?? Technician::factory()->create(['is_active' => true]);
 
         $this->browse(function (Browser $browser) use ($admin, $technician): void {
             $browser->loginAs($admin)
@@ -75,6 +71,9 @@ class DeactivateTechnicianTest extends DuskTestCase
      */
     public function test_t_c_deactivate_technician_003(): void
     {
+        Technician::where('email', 'inactive.tech@airin.test')->delete();
+        User::where('email', 'inactive.tech@airin.test')->delete();
+
         $inactiveUser = User::factory()->create([
             'email' => 'inactive.tech@airin.test',
             'password' => bcrypt('password123'),
