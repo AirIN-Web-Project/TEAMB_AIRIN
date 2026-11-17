@@ -48,8 +48,6 @@ class User extends Authenticatable
 
     /**
      * Delete the user's reports first, which also removes their status history.
-     * MySQL checks report_status_histories.changed_by before cascading the
-     * reports, so a resident who cancelled a report could not be deleted otherwise.
      */
     protected static function booted(): void
     {
@@ -112,10 +110,10 @@ class User extends Authenticatable
      */
     public function initials(): string
     {
-        $initials = Str::initials((string) $this->name, true);
-
-        return Str::length($initials) > 1
-            ? Str::substr($initials, 0, 1).Str::substr($initials, -1)
-            : $initials;
+        return Str::of($this->name)
+            ->explode(' ')
+            ->map(fn (string $name) => Str::substr($name, 0, 1))
+            ->take(2)
+            ->implode('');
     }
 }

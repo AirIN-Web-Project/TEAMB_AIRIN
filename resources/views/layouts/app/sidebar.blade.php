@@ -18,8 +18,14 @@
                         </flux:sidebar.item>
                     @endif
 
+                    @if (Route::has('reports.create'))
+                        <flux:sidebar.item icon="plus-circle" :href="route('reports.create')" :current="request()->routeIs('reports.create')" wire:navigate>
+                            {{ __('Create Report') }}
+                        </flux:sidebar.item>
+                    @endif
+
                     @if (Route::has('reports.index'))
-                        <flux:sidebar.item icon="clipboard-document-list" :href="route('reports.index')" :current="request()->routeIs('reports.*')" wire:navigate>
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('reports.index')" :current="request()->routeIs('reports.index', 'reports.show', 'reports.edit')" wire:navigate>
                             {{ __('Report History') }}
                         </flux:sidebar.item>
                     @endif

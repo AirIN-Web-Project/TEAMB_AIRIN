@@ -21,10 +21,23 @@ class Region extends Model
         'province',
     ];
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
     // Parent region (e.g., Sub-district -> District)
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Region::class, 'parent_id');
+    }
+
+    /**
+     * Get the region name with its parent, e.g. "Cilodong › Sukamaju".
+     */
+    public function label(): string
+    {
+        return $this->parent ? $this->parent->name.' › '.$this->name : $this->name;
     }
 
     // Child regions (e.g., District -> Sub-districts)

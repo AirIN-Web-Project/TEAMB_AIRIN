@@ -9,7 +9,7 @@ use Tests\DuskTestCase;
 
 class Pbi04DeleteRegionTest extends DuskTestCase
 {
-    public function testTcPbi04_001_DeleteUnusedRegionPositive(): void
+    public function test_tc_pbi04_001_delete_unused_region_positive(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
         Region::where('code', 'ZZZ-DEL')->delete();
@@ -20,7 +20,7 @@ class Pbi04DeleteRegionTest extends DuskTestCase
             'level' => 'district',
         ]);
 
-        $this->browse(function (Browser $browser) use ($admin, $unusedRegion) {
+        $this->browse(function (Browser $browser) use ($admin) {
             $browser->loginAs($admin)
                 ->visit('/admin/regions?search=ZZZ-DEL')
                 ->waitForText('Wilayah Siap Hapus')
@@ -34,7 +34,7 @@ class Pbi04DeleteRegionTest extends DuskTestCase
         });
     }
 
-    public function testTcPbi04_002_DeleteUsedRegionNegativeBlocked(): void
+    public function test_tc_pbi04_002_delete_used_region_negative_blocked(): void
     {
         $admin = User::where('email', 'admin@airin.id')->first();
 

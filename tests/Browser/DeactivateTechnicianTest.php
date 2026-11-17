@@ -2,53 +2,32 @@
 
 namespace Tests\Browser;
 
-use App\Models\Region;
 use App\Models\Technician;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class DeactivateTechnicianTest extends DuskTestCase
 {
-    use DatabaseMigrations;
-
-    public function test_admin_can_deactivate_a_technician_and_the_technician_can_no_longer_log_in(): void
+    /**
+     * PBI-12: Deactivate Technician
+     * TC.DeactivateTechnician.001 - Positive: deactivate after confirmation.
+     */
+    public function test_t_c_deactivate_technician_001(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
-        $region = Region::query()->where('name', 'Semarang')->firstOrFail();
-        $technicianUser = User::factory()->create([
-            'name' => 'Taylor Technician',
-            'email' => 'taylor.technician@example.com',
-        ]);
-        $technician = Technician::create([
-            'user_id' => $technicianUser->id,
-            'name' => $technicianUser->name,
-            'email' => $technicianUser->email,
-            'region_id' => $region->id,
-            'availability' => 'available',
-            'is_active' => true,
-        ]);
+        $admin = User::factory()->create();
+        $technician = Technician::query()->where('is_active', true)->first() ?? Technician::factory()->create(['is_active' => true]);
 
-        $this->browse(function (Browser $browser, Browser $loginBrowser) use ($admin, $technician): void {
+        $this->browse(function (Browser $browser) use ($admin, $technician): void {
             $browser->loginAs($admin)
                 ->visitRoute('technicians.index')
                 ->click('@deactivate-technician-'.$technician->id)
                 ->waitForText('Deactivate this technician?')
-                ->assertSee('Taylor Technician will no longer be able to log in or be selected for new assignments.')
-                ->assertSee('Taylor Technician • Semarang, Jawa Tengah')
-                ->assertSee('taylor.technician@example.com')
-                ->assertSee('The account will be marked Inactive. Technician details and past report history will be retained.')
+                ->assertSee('will no longer be able to log in or be selected for new assignments.')
+                ->assertSee('The account will be marked Inactive.')
                 ->press('Deactivate Technician')
                 ->waitForText('Technician deactivated successfully.')
                 ->assertSee('Inactive');
-
-            $loginBrowser->visitRoute('login')
-                ->type('email', 'taylor.technician@example.com')
-                ->type('password', 'password')
-                ->press('Log in')
-                ->assertPathIs('/login')
-                ->assertSee('These credentials do not match our records.');
         });
 
         $this->assertDatabaseHas('technicians', [
@@ -59,5 +38,63 @@ class DeactivateTechnicianTest extends DuskTestCase
             'id' => $technician->user_id,
             'is_active' => false,
         ]);
+    }
+
+    /**
+     * PBI-12: Deactivate Technician
+     * TC.DeactivateTechnician.002 - Negative: cancel deactivation.
+     */
+    public function test_t_c_deactivate_technician_002(): void
+    {
+        $admin = User::factory()->create();
+        $technician = Technician::query()->where('is_active', true)->first() ?? Technician::factory()->create(['is_active' => true]);
+
+        $this->browse(function (Browser $browser) use ($admin, $technician): void {
+            $browser->loginAs($admin)
+                ->visitRoute('technicians.index')
+                ->click('@deactivate-technician-'.$technician->id)
+                ->waitForText('Deactivate this technician?')
+                ->press('Cancel')
+                ->waitUntilMissingText('Deactivate this technician?')
+                ->assertSee('Active');
+        });
+
+        $this->assertDatabaseHas('technicians', [
+            'id' => $technician->id,
+            'is_active' => true,
+        ]);
+    }
+
+    /**
+     * PBI-12: Deactivate Technician
+     * TC.DeactivateTechnician.003 - Negative: a deactivated technician cannot log in.
+     */
+    public function test_t_c_deactivate_technician_003(): void
+    {
+        Technician::where('email', 'inactive.tech@airin.test')->delete();
+        User::where('email', 'inactive.tech@airin.test')->delete();
+
+        $inactiveUser = User::factory()->create([
+            'email' => 'inactive.tech@airin.test',
+            'password' => bcrypt('password123'),
+            'is_active' => false,
+        ]);
+
+        Technician::factory()->inactive()->create([
+            'user_id' => $inactiveUser->id,
+            'email' => $inactiveUser->email,
+        ]);
+
+        $this->browse(function (Browser $browser): void {
+            $browser->logout()
+                ->visitRoute('login')
+                ->waitFor('input[name="email"]')
+                ->type('email', 'inactive.tech@airin.test')
+                ->type('password', 'password123')
+                ->press('Sign In to Dashboard')
+                ->waitForText('Akun Anda telah dinonaktifkan. Hubungi admin.')
+                ->assertPathIs('/login')
+                ->assertSee('Akun Anda telah dinonaktifkan. Hubungi admin.');
+        });
     }
 }

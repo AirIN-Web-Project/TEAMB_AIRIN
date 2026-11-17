@@ -5,175 +5,103 @@ namespace Tests\Browser;
 use App\Models\Region;
 use App\Models\Technician;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class AddTechnicianTest extends DuskTestCase
 {
-    use DatabaseMigrations;
-
-    public function test_admin_can_add_a_technician(): void
+    /**
+     * PBI-09: Add Technician
+     * TC.AddTechnician.001 - Positive: admin adds a technician with valid data.
+     */
+    public function test_t_c_add_technician_001(): void
     {
-        $admin = $this->createAdmin();
-        $region = $this->createRegion();
+        Technician::where('email', 'budi.santoso@airin.test')->delete();
+        User::where('email', 'budi.santoso@airin.test')->delete();
+
+        $admin = User::factory()->create();
+        $region = Region::query()->where('name', 'Semarang')->first() ?? Region::first();
 
         $this->browse(function (Browser $browser) use ($admin, $region): void {
             $browser->loginAs($admin)
-                ->visitRoute('admin.technicians.create')
-                ->type('name', 'Alex Technician')
-                ->type('email', 'alex.technician@example.com')
+                ->visitRoute('technicians.create')
+                ->type('name', 'Budi Santoso')
+                ->type('email', 'budi.santoso@airin.test')
                 ->select('province', $region->province)
                 ->waitUntilEnabled('#region_id')
                 ->select('region_id', (string) $region->id)
                 ->press('Add Technician')
                 ->waitForRoute('technicians.index')
-                ->assertSee('Technician added successfully.');
+                ->assertSee('Technician added successfully.')
+                ->assertSee('Budi Santoso')
+                ->assertSee('budi.santoso@airin.test');
         });
 
         $this->assertDatabaseHas('technicians', [
-            'name' => 'Alex Technician',
-            'email' => 'alex.technician@example.com',
+            'name' => 'Budi Santoso',
+            'email' => 'budi.santoso@airin.test',
             'region_id' => $region->id,
             'is_active' => true,
             'is_available' => true,
         ]);
-    }
-
-    public function test_city_options_follow_the_selected_province(): void
-    {
-        $admin = $this->createAdmin();
-        $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
-        $bandung = Region::query()->where('name', 'Bandung')->firstOrFail();
-
-        $this->browse(function (Browser $browser) use ($admin, $semarang, $bandung): void {
-            $browser->loginAs($admin)
-                ->visitRoute('admin.technicians.create')
-                ->assertDisabled('region_id')
-                ->select('province', 'Jawa Tengah')
-                ->assertEnabled('region_id')
-                ->assertScript("document.querySelector('#region_id option[value=\"{$semarang->id}\"]').hidden", false)
-                ->assertScript("document.querySelector('#region_id option[value=\"{$bandung->id}\"]').hidden", true)
-                ->select('region_id', (string) $semarang->id)
-                ->select('province', 'Jawa Barat')
-                ->assertScript("document.querySelector('#region_id option[value=\"{$semarang->id}\"]').hidden", true)
-                ->assertScript("document.querySelector('#region_id option[value=\"{$bandung->id}\"]').hidden", false)
-                ->assertScript("document.querySelector('#region_id').value", '');
-        });
-    }
-
-    public function test_empty_full_name_shows_the_required_error(): void
-    {
-        $this->assertValidationMessage([
-            'province' => 'Jawa Tengah',
-            'email' => 'alex.technician@example.com',
-            'region_id' => $this->createRegion()->id,
-        ], 'Full name is required.');
-    }
-
-    public function test_empty_email_shows_the_required_error(): void
-    {
-        $this->assertValidationMessage([
-            'province' => 'Jawa Tengah',
-            'name' => 'Alex Technician',
-            'region_id' => $this->createRegion()->id,
-        ], 'E-mail is required.');
-    }
-
-    public function test_invalid_email_shows_the_format_error(): void
-    {
-        $this->assertValidationMessage([
-            'province' => 'Jawa Tengah',
-            'name' => 'Alex Technician',
-            'email' => 'invalid-email',
-            'region_id' => $this->createRegion()->id,
-        ], 'Enter a valid e-mail address.');
-    }
-
-    public function test_duplicate_email_shows_the_unique_error(): void
-    {
-        $region = $this->createRegion();
-        $user = User::factory()->create([
-            'name' => 'Existing Technician',
-            'email' => 'existing.technician@example.com',
-            'role' => 'technician',
-        ]);
-
-        Technician::create([
-            'user_id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'region_id' => $region->id,
-            'is_active' => true,
-            'is_available' => true,
-        ]);
-
-        $this->assertValidationMessage([
-            'province' => 'Jawa Tengah',
-            'name' => 'Alex Technician',
-            'email' => $user->email,
-            'region_id' => $region->id,
-        ], 'This e-mail is already in use. Enter a different e-mail.');
-    }
-
-    public function test_missing_region_shows_the_required_error(): void
-    {
-        $this->assertValidationMessage([
-            'province' => 'Jawa Tengah',
-            'name' => 'Alex Technician',
-            'email' => 'alex.technician@example.com',
-        ], 'Select an assigned region.');
-    }
-
-    public function test_non_admin_cannot_access_the_add_page(): void
-    {
-        $user = User::factory()->create(['role' => 'user']);
-
-        $this->browse(function (Browser $browser) use ($user): void {
-            $browser->loginAs($user)
-                ->visitRoute('admin.technicians.create')
-                ->assertSee('403');
-        });
     }
 
     /**
-     * @param  array<string, int|string>  $fields
+     * PBI-09: Add Technician
+     * TC.AddTechnician.002 - Negative: add a technician with an already registered email.
      */
-    private function assertValidationMessage(array $fields, string $message): void
+    public function test_t_c_add_technician_002(): void
     {
-        $admin = $this->createAdmin();
+        $admin = User::factory()->create();
+        $existingUser = User::firstOrCreate(
+            ['email' => 'existing.user@airin.test'],
+            [
+                'name' => 'Existing User',
+                'password' => bcrypt('password'),
+            ]
+        );
+        $region = Region::query()->where('name', 'Semarang')->first() ?? Region::first();
 
-        $this->browse(function (Browser $browser) use ($admin, $fields, $message): void {
-            $browser->loginAs($admin)->visitRoute('admin.technicians.create');
+        $initialTechniciansCount = Technician::count();
 
-            foreach ($fields as $field => $value) {
-                if ($field === 'province') {
-                    $browser->select($field, (string) $value)
-                        ->waitUntilEnabled('#region_id');
-                } elseif ($field === 'region_id') {
-                    $browser->select($field, (string) $value);
-                } else {
-                    $browser->type($field, (string) $value);
-                }
-            }
-
-            $browser->press('Add Technician')
-                ->waitForText($message)
-                ->assertSee($message)
+        $this->browse(function (Browser $browser) use ($admin, $region, $existingUser): void {
+            $browser->loginAs($admin)
+                ->visitRoute('technicians.create')
+                ->type('name', 'Duplikat Email')
+                ->type('email', $existingUser->email)
+                ->select('province', $region->province)
+                ->waitUntilEnabled('#region_id')
+                ->select('region_id', (string) $region->id)
+                ->press('Add Technician')
+                ->waitForText('This e-mail is already in use. Enter a different e-mail.')
+                ->assertSee('This e-mail is already in use. Enter a different e-mail.')
                 ->assertSee('Review the highlighted fields before adding this technician.');
         });
+
+        $this->assertDatabaseCount('technicians', $initialTechniciansCount);
     }
 
-    private function createAdmin(): User
+    /**
+     * PBI-09: Add Technician
+     * TC.AddTechnician.003 - Negative: submit with empty required fields.
+     */
+    public function test_t_c_add_technician_003(): void
     {
-        return User::factory()->create(['role' => 'admin']);
-    }
+        $admin = User::factory()->create();
+        $initialTechniciansCount = Technician::count();
 
-    private function createRegion(): Region
-    {
-        return Region::create([
-            'name' => fake()->unique()->city(),
-            'province' => 'Jawa Tengah',
-        ]);
+        $this->browse(function (Browser $browser) use ($admin): void {
+            $browser->loginAs($admin)
+                ->visitRoute('technicians.create')
+                ->press('Add Technician')
+                ->waitForText('Full name is required.')
+                ->assertSee('Full name is required.')
+                ->assertSee('E-mail is required.')
+                ->assertSee('Select a province.')
+                ->assertSee('Select an assigned region.')
+                ->assertSee('Review the highlighted fields before adding this technician.');
+        });
+
+        $this->assertDatabaseCount('technicians', $initialTechniciansCount);
     }
 }

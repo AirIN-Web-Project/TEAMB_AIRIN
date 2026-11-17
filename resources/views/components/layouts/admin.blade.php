@@ -12,10 +12,11 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* ── Reset ── */
-        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        *, *::before, *::after { box-sizing: border-box; }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -256,7 +257,7 @@
         <nav class="ai-nav">
             <div class="ai-section-label">Operations Menu</div>
 
-            <a href="{{ route('dashboard') }}"
+            <a href="{{ Route::has('dashboard') ? route('dashboard') : '#' }}"
                class="ai-nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
@@ -265,37 +266,37 @@
                 Dashboard
             </a>
 
-            <a href="#" class="ai-nav-item">
+            @if (Route::has('reports.index'))
+            <a href="{{ route('reports.index') }}"
+               class="ai-nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/>
                     <polyline points="14 2 14 8 20 8"/>
                 </svg>
                 Manage Reports
             </a>
+            @endif
 
-            <a href="#" class="ai-nav-item">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/>
-                    <circle cx="9" cy="7" r="4"/>
-                    <path d="M23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
-                </svg>
-                Manage Users
-            </a>
-
-            <a href="#" class="ai-nav-item">
+            @if (Route::has('admin.regions.index'))
+            <a href="{{ route('admin.regions.index') }}"
+               class="ai-nav-item {{ request()->routeIs('admin.regions.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="2"/>
                     <path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/>
                 </svg>
                 Manage Regions
             </a>
+            @endif
 
-            <a href="#" class="ai-nav-item">
+            @if (Route::has('technicians.index'))
+            <a href="{{ route('technicians.index') }}"
+               class="ai-nav-item {{ request()->routeIs('technicians.*', 'admin.technicians.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/>
                 </svg>
                 Manage Technicians
             </a>
+            @endif
 
             <a href="{{ route('admin.issue-categories.index') }}"
                class="ai-nav-item {{ request()->routeIs('admin.issue-categories.*') ? 'active' : '' }}">

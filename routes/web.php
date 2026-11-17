@@ -3,12 +3,19 @@
 use App\Http\Controllers\Admin\IssueCategoryController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
+use App\Livewire\ReportVerificationDetails;
+use App\Livewire\ReportVerificationQueue;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
+
+Route::get('/verification', ReportVerificationQueue::class)->name('reports.verification');
+Route::get('/verify-reports', ReportVerificationQueue::class)->name('reports.verify');
+Route::get('/verification/{report}', ReportVerificationDetails::class)->name('reports.verification.details');
 
 // Authentication Routes (UC-01)
 Route::middleware('guest')->group(function () {
@@ -37,6 +44,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 // Resident: Report History & Details (PBI-17 to PBI-20)
 Route::middleware(['auth', 'role:resident'])->group(function () {
+    Route::livewire('reports/create', 'pages::reports.create')->name('reports.create');
     Route::livewire('reports', 'pages::reports.index')->name('reports.index');
     Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
     Route::livewire('reports/{report}/edit', 'pages::reports.edit')->name('reports.edit');
@@ -51,9 +59,10 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware('auth')->get('/dashboard', function () {
     return match (Auth::user()?->role) {
         'admin' => redirect()->route('admin.regions.index'),
-        'officer' => redirect('/officer/dashboard'),
+        'officer' => redirect()->route('reports.verification'),
         'technician' => redirect('/technician/tasks'),
-        default => redirect()->route('resident.home'),
+        'resident' => redirect()->route('resident.home'),
+        default => view('dashboard'),
     };
 })->name('dashboard');
 
@@ -91,3 +100,21 @@ Route::middleware(['auth', 'role:resident'])->get('/resident/home', function () 
 if (file_exists(__DIR__.'/settings.php')) {
     require __DIR__.'/settings.php';
 }
+
+// Officer: Report Verification
+Route::middleware(['auth', 'role:officer'])
+    ->prefix('officer')
+    ->name('officer.')
+    ->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('/reports/{report}', [ReportController::class, 'show'])
+            ->name('reports.show');
+
+        Route::post('/reports/{report}/accept', [ReportController::class, 'accept'])
+            ->name('reports.accept');
+
+        Route::post('/reports/{report}/reject', [ReportController::class, 'reject'])
+            ->name('reports.reject');
+    });
