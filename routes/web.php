@@ -57,7 +57,8 @@ Route::middleware(['auth'])->get('/dashboard', function () {
         'admin' => redirect()->route('admin.regions.index'),
         'officer' => redirect()->route('reports.verification'),
         'technician' => redirect('/technician/tasks'),
-        default => redirect()->route('resident.home'),
+        'resident' => redirect()->route('resident.home'),
+        default => view('dashboard'),
     };
 })->name('dashboard');
 

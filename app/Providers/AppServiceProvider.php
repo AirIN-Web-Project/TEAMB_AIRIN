@@ -24,6 +24,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        // Load custom view namespace for pages
+        $this->loadViewsFrom(resource_path('views/pages'), 'pages');
+        // Register Livewire namespace so pages::settings.profile resolves to App\Livewire\Settings\Profile
+        \Livewire\Livewire::addNamespace(
+            'pages',
+            classNamespace: 'App\\Livewire',
+            viewPath: resource_path('views/pages'),
+        );
     }
 
     /**

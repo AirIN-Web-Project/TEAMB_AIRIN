@@ -62,7 +62,7 @@ class AuthController extends Controller
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ]);
 
-        User::create([
+        $user = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
             'phone' => $validated['phone'] ?? null,
@@ -72,7 +72,9 @@ class AuthController extends Controller
             'is_active' => true,
         ]);
 
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan masuk.');
+        Auth::login($user);
+
+        return redirect()->route('dashboard');
     }
 
     public function logout(Request $request)

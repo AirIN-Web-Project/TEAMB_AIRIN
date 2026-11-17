@@ -26,9 +26,19 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        // Create a dummy region for selection
+        \App\Models\Region::create([
+            'code' => 'R001',
+            'name' => 'Test Region',
+            'level' => 'district',
+        ]);
+
+        $region = \App\Models\Region::first();
+
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
+            'region_id' => $region->id,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
@@ -38,4 +48,5 @@ class RegistrationTest extends TestCase
 
         $this->assertAuthenticated();
     }
+
 }
