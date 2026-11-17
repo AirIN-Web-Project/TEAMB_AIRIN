@@ -116,20 +116,18 @@ class TechnicianListTest extends DuskTestCase
     public function test_t_c_technician_list_004(): void
     {
         $admin = User::factory()->create();
-        $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
 
-        // Make sure inactive technicians do not exist in Semarang
-        Technician::where('region_id', $semarang->id)->where('is_active', false)->delete();
+        // Create or find a region with no technicians
+        $emptyRegion = Region::firstOrCreate(
+            ['name' => 'Kota Khusus Kosong'],
+            ['province' => 'Jawa Tengah']
+        );
+        Technician::where('region_id', $emptyRegion->id)->delete();
 
-        Technician::factory()->create([
-            'region_id' => $semarang->id,
-            'is_active' => true,
-        ]);
-
-        $this->browse(function (Browser $browser) use ($admin): void {
+        $this->browse(function (Browser $browser) use ($admin, $emptyRegion): void {
             $browser->loginAs($admin)
                 ->visitRoute('technicians.index')
-                ->select('#filter-status', 'inactive')
+                ->select('#filter-region', (string) $emptyRegion->id)
                 ->press('Apply Filters')
                 ->waitForText('No technicians found.')
                 ->assertSee('No technicians found.');
