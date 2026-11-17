@@ -451,7 +451,8 @@
                 Manage Users
             </a>
 
-            <a href="#" class="sidebar-item">
+            <a href="{{ route('admin.regions.index') }}"
+               class="sidebar-item {{ request()->routeIs('admin.regions.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <circle cx="12" cy="12" r="2"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48l2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48l2.83-2.83"/>
                 </svg>
@@ -493,7 +494,7 @@
         {{-- Top bar --}}
         <header class="admin-topbar">
             <div class="topbar-left">
-                <div class="topbar-title">{{ $topbarTitle ?? ($title ?? 'Admin') }}</div>
+                <div class="topbar-title">{{ $topbarTitle ?? ($title ?? ($__env->hasSection('header_title') ? trim($__env->yieldContent('header_title')) : 'Admin')) }}</div>
                 @isset($breadcrumb)
                 <div class="topbar-breadcrumb">{{ $breadcrumb }}</div>
                 @endisset
@@ -503,11 +504,24 @@
             @endisset
         </header>
 
-        {{-- Page body slot --}}
+        {{-- Page body --}}
         <main class="admin-body">
-            {{ $slot }}
+            @if (session('success'))
+                <div class="alert-success">{{ session('success') }}</div>
+            @endif
+
+            @if (session('error'))
+                <div class="alert-error">{{ session('error') }}</div>
+            @endif
+
+            @if (isset($slot) && ! $slot->isEmpty())
+                {{ $slot }}
+            @else
+                @yield('content')
+            @endif
         </main>
     </div>
 
+    @stack('scripts')
 </body>
 </html>

@@ -16,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         // Register the admin role guard as a named middleware alias.
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
+        $middleware->alias([
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
