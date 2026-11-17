@@ -4,17 +4,35 @@ namespace App\Models;
 
 use App\Enums\ReportStatus;
 use Database\Factories\ReportFactory;
-use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['ticket_number', 'resident_id', 'region_id', 'category_id', 'description', 'address', 'photo_path', 'priority', 'status'])]
 class Report extends Model
 {
     /** @use HasFactory<ReportFactory> */
     use HasFactory;
+
+    protected $fillable = [
+        'ticket_number',
+        'resident_id',
+        'region_id',
+        'category_id',
+        'title',
+        'description',
+        'detailed_address',
+        'address',
+        'reporter_name',
+        'reporter_phone',
+        'status',
+        'priority',
+        'photo_path',
+        'video_path',
+        'verified_by',
+        'verified_at',
+        'rejection_reason',
+    ];
 
     /**
      * Get the attributes that should be cast.
@@ -24,8 +42,17 @@ class Report extends Model
     protected function casts(): array
     {
         return [
-            'status' => ReportStatus::class,
+            'verified_at' => 'datetime',
         ];
+    }
+
+    public function getStatusAttribute($value)
+    {
+        if ($value instanceof ReportStatus) {
+            return $value;
+        }
+
+        return ReportStatus::tryFrom($value) ?? $value;
     }
 
     /**
@@ -58,6 +85,11 @@ class Report extends Model
         return $this->belongsTo(IssueCategory::class, 'category_id');
     }
 
+    public function verifiedBy(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'verified_by');
+    }
+
     /**
      * Get the status changes shown on the report's progress timeline.
      *
@@ -73,6 +105,8 @@ class Report extends Model
      */
     public function isAwaitingVerification(): bool
     {
-        return $this->status === ReportStatus::Pending;
+        $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
+
+        return $status === ReportStatus::Pending->value || $status === 'New';
     }
 }

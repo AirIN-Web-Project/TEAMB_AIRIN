@@ -5,6 +5,7 @@ namespace App\Models;
 use Database\Factories\IssueCategoryFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class IssueCategory extends Model
 {
@@ -35,5 +36,10 @@ class IssueCategory extends Model
             'is_active' => 'boolean',
             'target_hours' => 'integer',
         ];
+    }
+
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'category_id');
     }
 }

@@ -6,10 +6,16 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
+use App\Livewire\ReportVerificationDetails;
+use App\Livewire\ReportVerificationQueue;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
+
+Route::get('/verification', ReportVerificationQueue::class)->name('reports.verification');
+Route::get('/verify-reports', ReportVerificationQueue::class)->name('reports.verify');
+Route::get('/verification/{report}', ReportVerificationDetails::class)->name('reports.verification.details');
 
 // Authentication Routes (UC-01)
 Route::middleware('guest')->group(function () {
@@ -53,9 +59,10 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware('auth')->get('/dashboard', function () {
     return match (Auth::user()?->role) {
         'admin' => redirect()->route('admin.regions.index'),
-        'officer' => redirect('/officer/dashboard'),
+        'officer' => redirect()->route('reports.verification'),
         'technician' => redirect('/technician/tasks'),
-        default => redirect()->route('resident.home'),
+        'resident' => redirect()->route('resident.home'),
+        default => view('dashboard'),
     };
 })->name('dashboard');
 
