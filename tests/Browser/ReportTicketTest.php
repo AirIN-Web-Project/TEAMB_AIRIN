@@ -32,7 +32,25 @@ class ReportTicketTest extends DuskTestCase
                 ->assertSee('AIR-')
                 ->assertSee('No Water Supply')
                 ->assertSee('Dago')
-                ->assertSee('Pending')
+                ->assertSee('Pending');
+        });
+    }
+
+    public function test_resident_can_create_another_report_after_submitting(): void
+    {
+        $user = User::factory()->create();
+        $region = Region::factory()->create();
+        $category = IssueCategory::factory()->create();
+
+        $this->browse(function (Browser $browser) use ($user, $region, $category) {
+            $browser->loginAs($user)
+                ->visit('/reports/create')
+                ->select('regionId', (string) $region->id)
+                ->select('categoryId', (string) $category->id)
+                ->type('description', 'No water since this morning; all of RW 03 is affected.')
+                ->type('address', 'Jl. Dago Asri No. 12')
+                ->press('Submit Report')
+                ->waitForText('Report Submitted Successfully')
                 ->press('Create Another Report')
                 ->waitForText('Create Water Disruption Report')
                 ->assertDontSee('Report Submitted Successfully');

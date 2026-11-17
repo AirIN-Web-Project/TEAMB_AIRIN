@@ -81,9 +81,11 @@ return new class extends Migration
             $table->dropColumn(['name', 'email', 'is_active', 'is_available']);
         });
 
-        Schema::table('users', function (Blueprint $table) {
-            $table->dropColumn('role');
-        });
+        if (Schema::hasColumn('users', 'role')) {
+            Schema::table('users', function (Blueprint $table) {
+                $table->dropColumn('role');
+            });
+        }
 
         Schema::dropIfExists('regions');
     }

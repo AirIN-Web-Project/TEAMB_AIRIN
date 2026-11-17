@@ -43,8 +43,8 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::disableForeignKeyConstraints();
-        Schema::dropIfExists('regions');
-        Schema::enableForeignKeyConstraints();
+        // The regions table is created by the earlier
+        // 2026_11_03_000000_add_admin_technician_fields_and_regions migration.
+        // Dropping it here would break that migration's rollback.
     }
 };
