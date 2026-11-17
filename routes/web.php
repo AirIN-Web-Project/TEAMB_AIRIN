@@ -7,6 +7,7 @@ use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReportController;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
 
@@ -91,3 +92,21 @@ Route::middleware(['auth', 'role:resident'])->get('/resident/home', function () 
 if (file_exists(__DIR__.'/settings.php')) {
     require __DIR__.'/settings.php';
 }
+
+// Officer: Report Verification
+Route::middleware(['auth', 'role:officer'])
+    ->prefix('officer')
+    ->name('officer.')
+    ->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('/reports/{report}', [ReportController::class, 'show'])
+            ->name('reports.show');
+
+        Route::post('/reports/{report}/accept', [ReportController::class, 'accept'])
+            ->name('reports.accept');
+
+        Route::post('/reports/{report}/reject', [ReportController::class, 'reject'])
+            ->name('reports.reject');
+    });
