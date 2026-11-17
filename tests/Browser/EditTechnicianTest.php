@@ -13,22 +13,17 @@ class EditTechnicianTest extends DuskTestCase
 {
     use DatabaseMigrations;
 
-    public function test_admin_can_edit_technician_region_and_availability(): void
+    /**
+     * PBI-11: Edit Technician
+     * TC.EditTechnician.001 - Positive: change region and availability.
+     */
+    public function test_t_c_edit_technician_001(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create();
         $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
         $bandung = Region::query()->where('name', 'Bandung')->firstOrFail();
 
-        $technicianUser = User::factory()->create([
-            'name' => 'Charlie Technician',
-            'email' => 'charlie.technician@example.com',
-            'role' => 'technician',
-        ]);
-
-        $technician = Technician::create([
-            'user_id' => $technicianUser->id,
-            'name' => $technicianUser->name,
-            'email' => $technicianUser->email,
+        $technician = Technician::factory()->create([
             'region_id' => $semarang->id,
             'availability' => 'available',
             'is_active' => true,
@@ -38,8 +33,8 @@ class EditTechnicianTest extends DuskTestCase
             $browser->loginAs($admin)
                 ->visitRoute('technicians.edit', $technician)
                 ->assertSee('Edit region & availability')
-                ->assertValue('#technician-name', 'Charlie Technician')
-                ->assertValue('#technician-email', 'charlie.technician@example.com')
+                ->assertValue('#technician-name', $technician->user->name)
+                ->assertValue('#technician-email', $technician->user->email)
                 ->select('#technician-province', 'Jawa Barat')
                 ->waitFor("#technician-region option[value=\"{$bandung->id}\"]")
                 ->select('#technician-region', (string) $bandung->id)
@@ -58,16 +53,16 @@ class EditTechnicianTest extends DuskTestCase
         ]);
     }
 
-    public function test_editing_province_resets_selected_city(): void
+    /**
+     * PBI-11: Edit Technician
+     * TC.EditTechnician.002 - Negative: save with an empty region.
+     */
+    public function test_t_c_edit_technician_002(): void
     {
-        $admin = User::factory()->create(['role' => 'admin']);
+        $admin = User::factory()->create();
         $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
 
-        $technicianUser = User::factory()->create(['role' => 'technician']);
-        $technician = Technician::create([
-            'user_id' => $technicianUser->id,
-            'name' => $technicianUser->name,
-            'email' => $technicianUser->email,
+        $technician = Technician::factory()->create([
             'region_id' => $semarang->id,
             'availability' => 'available',
             'is_active' => true,
@@ -79,7 +74,15 @@ class EditTechnicianTest extends DuskTestCase
                 ->select('#technician-province', 'Jawa Timur')
                 ->waitUntilMissing("#technician-region option[value=\"{$semarang->id}\"]")
                 ->waitUntil("document.querySelector('#technician-region').value === ''")
-                ->assertSelected('#technician-region', '');
+                ->press('Save Changes')
+                ->waitForText('The region id field is required.')
+                ->assertSee('The region id field is required.')
+                ->assertPathIs(route('technicians.edit', $technician, false));
         });
+
+        $this->assertDatabaseHas('technicians', [
+            'id' => $technician->id,
+            'region_id' => $semarang->id,
+        ]);
     }
 }
