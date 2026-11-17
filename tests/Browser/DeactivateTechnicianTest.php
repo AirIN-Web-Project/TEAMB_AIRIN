@@ -91,10 +91,10 @@ class DeactivateTechnicianTest extends DuskTestCase
                 ->waitFor('input[name="email"]')
                 ->type('email', 'inactive.tech@airin.test')
                 ->type('password', 'password123')
-                ->press('Log in')
-                ->waitForText('These credentials do not match our records.')
+                ->press('Sign In to Dashboard')
+                ->waitForText('Akun Anda telah dinonaktifkan. Hubungi admin.')
                 ->assertPathIs('/login')
-                ->assertSee('These credentials do not match our records.');
+                ->assertSee('Akun Anda telah dinonaktifkan. Hubungi admin.');
         });
     }
 }
