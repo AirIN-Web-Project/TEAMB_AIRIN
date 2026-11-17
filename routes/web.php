@@ -8,7 +8,7 @@ use App\Http\Controllers\TechnicianController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', fn () => redirect()->route('login'))->name('home');
 
 // Authentication Routes (UC-01)
 Route::middleware('guest')->group(function () {
