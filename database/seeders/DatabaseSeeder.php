@@ -2,8 +2,10 @@
 
 namespace Database\Seeders;
 
+use App\Enums\ReportStatus;
 use App\Models\IssueCategory;
 use App\Models\Region;
+use App\Models\Report;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
@@ -12,10 +14,6 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Regular test user (unchanged).
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
         $cilodong = Region::create([
             'parent_id' => null,
             'code' => 'CLD',
@@ -102,6 +100,67 @@ class DatabaseSeeder extends Seeder
                 ['name' => $cat['name']],
                 $cat
             );
+        }
+
+        // Resident with one sample report in every status (PBI-17 to PBI-20).
+        $resident = User::factory()->create([
+            'name' => 'Test User',
+            'email' => 'test@example.com',
+            'region_id' => $sukamaju->id,
+            'role' => 'resident',
+        ]);
+
+        $officer = User::factory()->create([
+            'name' => 'Sample Officer',
+            'email' => 'officer@example.com',
+            'role' => 'officer',
+        ]);
+
+        $activeCategories = IssueCategory::where('is_active', true)->get();
+
+        foreach (ReportStatus::cases() as $daysAgo => $status) {
+            $report = Report::factory()
+                ->for($resident, 'resident')
+                ->for($sukamaju)
+                ->for($activeCategories->random(), 'category')
+                ->create(['status' => $status, 'created_at' => now()->subDays($daysAgo)]);
+
+            $this->seedProgress($report, $resident, $officer);
+        }
+    }
+
+    /**
+     * Record the status changes that lead to the report's current status.
+     */
+    protected function seedProgress(Report $report, User $resident, User $officer): void
+    {
+        $steps = match ($report->status) {
+            ReportStatus::Pending => [],
+            ReportStatus::Accepted, ReportStatus::Rejected, ReportStatus::Cancelled => [$report->status],
+            ReportStatus::Assigned => [ReportStatus::Accepted, ReportStatus::Assigned],
+            ReportStatus::InProgress => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress],
+            ReportStatus::Completed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed],
+            ReportStatus::Closed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed, ReportStatus::Closed],
+        };
+
+        $report->statusHistories()->forceCreate([
+            'changed_by' => $resident->id,
+            'to_status' => ReportStatus::Pending,
+            'created_at' => $report->created_at,
+        ]);
+
+        $from = ReportStatus::Pending;
+
+        foreach ($steps as $hours => $to) {
+            $report->statusHistories()->forceCreate([
+                'changed_by' => $to === ReportStatus::Cancelled ? $resident->id : $officer->id,
+                'from_status' => $from,
+                'to_status' => $to,
+                'note' => $to === ReportStatus::Rejected ? 'The location is outside the service area.' : null,
+                'created_at' => $report->created_at->addHours($hours + 1),
+            ]);
+
+            $from = $to;
         }
     }
 }

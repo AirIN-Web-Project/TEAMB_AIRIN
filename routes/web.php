@@ -3,10 +3,11 @@
 use App\Http\Controllers\Admin\IssueCategoryController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\AuthController;
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ReportPhotoController;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn() => redirect()->route('login'));
+Route::get('/', fn () => redirect()->route('login'));
 
 // Authentication Routes (UC-01)
 Route::middleware('guest')->group(function () {
@@ -33,10 +34,25 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->name('issue-categories.deactivate');
 });
 
-require __DIR__.'/settings.php';
+// Resident: Report History & Details (PBI-17 to PBI-20)
+Route::middleware(['auth', 'role:resident'])->group(function () {
+    Route::livewire('reports', 'pages::reports.index')->name('reports.index');
+    Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
+    Route::livewire('reports/{report}/edit', 'pages::reports.edit')->name('reports.edit');
+    Route::get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// Send signed-in users to their own home page (used by the admin sidebar).
+Route::middleware('auth')->get('/dashboard', fn () => match (Auth::user()->role) {
+    'admin' => redirect()->route('admin.regions.index'),
+    'officer' => redirect('/officer/dashboard'),
+    'technician' => redirect('/technician/tasks'),
+    default => redirect()->route('resident.home'),
+})->name('dashboard');
 
 // Admin: Region Master Data (PBI-01 to PBI-04)
 Route::middleware(['auth', 'role:admin'])
@@ -48,5 +64,5 @@ Route::middleware(['auth', 'role:admin'])
 
 // Temporary Resident Landing Page after Register/Login
 Route::middleware(['auth', 'role:resident'])->get('/resident/home', function () {
-    return 'Resident Home - Login berhasil sebagai ' . Auth::user()->name;
+    return 'Resident Home - Login berhasil sebagai '.Auth::user()->name;
 })->name('resident.home');
