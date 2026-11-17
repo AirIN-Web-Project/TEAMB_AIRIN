@@ -178,8 +178,8 @@ class DatabaseSeeder extends Seeder
                             'ticket_number' => 'AIR-'.now()->format('ymd').'-'.str_pad((string) ($daysAgo + 1), 3, '0', STR_PAD_LEFT),
                             'region_id' => $sukamaju->id,
                             'category_id' => $activeCategories->random()->id,
-                            'description' => "Sample report in status {$status->name}",
                             'address' => 'Jl. Sukamaju No. 12',
+                            'description' => "Sample report in status {$status->name}",
                             'created_at' => now()->subDays($daysAgo),
                         ]
                     );
