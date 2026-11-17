@@ -17,7 +17,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-09: Add Technician
      * TC.AddTechnician.001 - Positive: admin adds a technician with valid data.
      */
-    public function test_TC_AddTechnician_001(): void
+    public function test_t_c_add_technician_001(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -51,7 +51,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-09: Add Technician
      * TC.AddTechnician.002 - Negative: add a technician with an already registered email.
      */
-    public function test_TC_AddTechnician_002(): void
+    public function test_t_c_add_technician_002(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -83,7 +83,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-09: Add Technician
      * TC.AddTechnician.003 - Negative: submit with empty required fields.
      */
-    public function test_TC_AddTechnician_003(): void
+    public function test_t_c_add_technician_003(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -108,7 +108,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-10: Technician List (Manage Technicians)
      * TC.TechnicianList.001 - Positive: admin views the technician list.
      */
-    public function test_TC_TechnicianList_001(): void
+    public function test_t_c_technician_list_001(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -145,7 +145,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-10: Technician List (Manage Technicians)
      * TC.TechnicianList.002 - Positive: filter by region.
      */
-    public function test_TC_TechnicianList_002(): void
+    public function test_t_c_technician_list_002(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -177,7 +177,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-10: Technician List (Manage Technicians)
      * TC.TechnicianList.003 - Positive: filter by account status.
      */
-    public function test_TC_TechnicianList_003(): void
+    public function test_t_c_technician_list_003(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -210,7 +210,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-10: Technician List (Manage Technicians)
      * TC.TechnicianList.004 - Negative: filter with no results.
      */
-    public function test_TC_TechnicianList_004(): void
+    public function test_t_c_technician_list_004(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -236,7 +236,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-11: Edit Technician
      * TC.EditTechnician.001 - Positive: change region and availability.
      */
-    public function test_TC_EditTechnician_001(): void
+    public function test_t_c_edit_technician_001(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -277,7 +277,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-11: Edit Technician
      * TC.EditTechnician.002 - Negative: save with an empty region.
      */
-    public function test_TC_EditTechnician_002(): void
+    public function test_t_c_edit_technician_002(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -312,7 +312,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-12: Deactivate Technician
      * TC.DeactivateTechnician.001 - Positive: deactivate after confirmation.
      */
-    public function test_TC_DeactivateTechnician_001(): void
+    public function test_t_c_deactivate_technician_001(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -346,7 +346,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-12: Deactivate Technician
      * TC.DeactivateTechnician.002 - Negative: cancel deactivation.
      */
-    public function test_TC_DeactivateTechnician_002(): void
+    public function test_t_c_deactivate_technician_002(): void
     {
         // Admin role check will be set here once authorization gates/middleware are finalized
         $admin = User::factory()->create();
@@ -374,7 +374,7 @@ class TechnicianTest extends DuskTestCase
      * PBI-12: Deactivate Technician
      * TC.DeactivateTechnician.003 - Negative: a deactivated technician cannot log in.
      */
-    public function test_TC_DeactivateTechnician_003(): void
+    public function test_t_c_deactivate_technician_003(): void
     {
         $inactiveUser = User::factory()->create([
             'email' => 'inactive.tech@airin.test',
