@@ -9,26 +9,41 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->foreignId('region_id')
-                ->nullable()
-                ->after('id')
-                ->constrained('regions')
-                ->nullOnDelete();
-            $table->string('phone', 20)->nullable()->after('email');
-            if (! Schema::hasColumn('users', 'role')) {
-                $table->enum('role', ['resident', 'officer', 'technician', 'admin'])
-                    ->default('resident')
-                    ->after('password');
+            if (! Schema::hasColumn('users', 'region_id')) {
+                $table->foreignId('region_id')
+                    ->nullable()
+                    ->after('id')
+                    ->constrained('regions')
+                    ->nullOnDelete();
             }
-            $table->boolean('is_active')->default(true)->after('role');
+            if (! Schema::hasColumn('users', 'phone')) {
+                $table->string('phone', 20)->nullable()->after('email');
+            }
+            if (! Schema::hasColumn('users', 'role')) {
+                $table->string('role', 50)->default('resident')->after('password');
+            }
+            if (! Schema::hasColumn('users', 'is_active')) {
+                $table->boolean('is_active')->default(true)->after('role');
+            }
         });
     }
 
     public function down(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->dropForeign(['region_id']);
-            $table->dropColumn(['region_id', 'phone', 'is_active']);
+            if (Schema::hasColumn('users', 'region_id')) {
+                $table->dropForeign(['region_id']);
+                $table->dropColumn('region_id');
+            }
+            if (Schema::hasColumn('users', 'phone')) {
+                $table->dropColumn('phone');
+            }
+            if (Schema::hasColumn('users', 'role')) {
+                $table->dropColumn('role');
+            }
+            if (Schema::hasColumn('users', 'is_active')) {
+                $table->dropColumn('is_active');
+            }
         });
     }
 };

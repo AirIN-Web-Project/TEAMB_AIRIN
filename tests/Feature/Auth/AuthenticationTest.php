@@ -17,7 +17,7 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_residents_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
 
@@ -26,10 +26,21 @@ class AuthenticationTest extends TestCase
             'password' => 'password',
         ]);
 
-        $response->assertSessionHasNoErrors();
-        $response->assertRedirect(); // diperketat setelah kamu cek AuthController::login
+        $response
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('resident.home', absolute: false));
 
         $this->assertAuthenticated();
+    }
+
+    public function test_admins_are_sent_to_the_admin_pages(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->post(route('login.attempt'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.regions.index', absolute: false));
     }
 
     public function test_users_can_not_authenticate_with_invalid_password(): void
@@ -42,6 +53,18 @@ class AuthenticationTest extends TestCase
         ]);
 
         $response->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_deactivated_users_can_not_authenticate(): void
+    {
+        $user = User::factory()->create(['is_active' => false]);
+
+        $this->post(route('login.attempt'), [
+            'email' => $user->email,
+            'password' => 'password',
+        ])->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }

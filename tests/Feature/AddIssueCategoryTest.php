@@ -38,7 +38,7 @@ class AddIssueCategoryTest extends TestCase
     /** Create and return a regular (non-admin) user. */
     private function regularUser(): User
     {
-        return User::factory()->create(['role' => 'user']);
+        return User::factory()->create(['role' => 'resident']);
     }
 
     /** Build a valid payload for the store endpoint. */

@@ -24,7 +24,7 @@ class AuthController extends Controller
 
         $user = User::where('email', $credentials['email'])->first();
 
-        if ($user && !$user->is_active) {
+        if ($user && ! $user->is_active) {
             return back()->withErrors([
                 'email' => 'Akun Anda telah dinonaktifkan. Hubungi admin.',
             ])->onlyInput('email');
@@ -49,6 +49,7 @@ class AuthController extends Controller
     public function showRegister()
     {
         $regions = Region::orderBy('code')->get();
+
         return view('auth.register', compact('regions'));
     }
 

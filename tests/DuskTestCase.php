@@ -19,6 +19,18 @@ abstract class DuskTestCase extends BaseTestCase
     {
         if (! static::runningInSail()) {
             static::startChromeDriver(['--port=9515']);
+
+            for ($attempt = 0; $attempt < 50; $attempt++) {
+                $connection = @fsockopen('localhost', 9515);
+
+                if (is_resource($connection)) {
+                    fclose($connection);
+
+                    break;
+                }
+
+                usleep(100000);
+            }
         }
     }
 

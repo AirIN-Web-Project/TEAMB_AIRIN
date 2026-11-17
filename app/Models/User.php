@@ -2,8 +2,11 @@
 
 namespace App\Models;
 
+use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -25,6 +28,7 @@ use Illuminate\Support\Str;
  */
 class User extends Authenticatable
 {
+    /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
     protected $fillable = [
@@ -42,6 +46,23 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    /**
+     * Delete the user's reports first, which also removes their status history.
+     */
+    protected static function booted(): void
+    {
+        static::deleting(function (User $user) {
+            if (method_exists($user, 'reports')) {
+                $user->reports()->delete();
+            }
+        });
+    }
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
     protected function casts(): array
     {
         return [
@@ -56,9 +77,19 @@ class User extends Authenticatable
         return $this->belongsTo(Region::class, 'region_id');
     }
 
-    public function isAdmin(): bool
+    public function technician(): HasOne
     {
-        return $this->role === 'admin';
+        return $this->hasOne(Technician::class);
+    }
+
+    /**
+     * Get the reports submitted by the user.
+     *
+     * @return HasMany<Report, $this>
+     */
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class, 'resident_id');
     }
 
     public function hasRole(string $role): bool
@@ -66,6 +97,17 @@ class User extends Authenticatable
         return $this->role === $role;
     }
 
+    /**
+     * Determine whether the user has the admin role.
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /**
+     * Get the user's initials
+     */
     public function initials(): string
     {
         return Str::of($this->name)

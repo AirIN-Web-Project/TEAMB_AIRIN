@@ -39,7 +39,7 @@ class EditIssueCategoryTest extends TestCase
 
     private function regularUser(): User
     {
-        return User::factory()->create(['role' => 'user']);
+        return User::factory()->create(['role' => 'resident']);
     }
 
     private function createCategory(array $attributes = []): IssueCategory

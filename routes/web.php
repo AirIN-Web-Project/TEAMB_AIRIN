@@ -5,10 +5,13 @@ use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\AuthController;
 use App\Livewire\ReportVerificationDetails;
 use App\Livewire\ReportVerificationQueue;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\ReportPhotoController;
+use App\Http\Controllers\TechnicianController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', fn() => redirect()->route('login'));
+Route::get('/', fn () => redirect()->route('login'))->name('home');
 
 Route::get('/verification', ReportVerificationQueue::class)->name('reports.verification');
 Route::get('/verify-reports', ReportVerificationQueue::class)->name('reports.verify');
@@ -39,10 +42,29 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->name('issue-categories.deactivate');
 });
 
-require __DIR__.'/settings.php';
+// Resident: Report History & Details (PBI-17 to PBI-20)
+Route::middleware(['auth', 'role:resident'])->group(function () {
+    Route::livewire('reports/create', 'pages::reports.create')->name('reports.create');
+    Route::livewire('reports', 'pages::reports.index')->name('reports.index');
+    Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
+    Route::livewire('reports/{report}/edit', 'pages::reports.edit')->name('reports.edit');
+    Route::get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');
+});
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
+
+// Send signed-in users to their own home page (used by the admin sidebar).
+Route::middleware('auth')->get('/dashboard', function () {
+    return match (Auth::user()?->role) {
+        'admin' => redirect()->route('admin.regions.index'),
+        'officer' => redirect()->route('reports.verification'),
+        'technician' => redirect('/technician/tasks'),
+        'resident' => redirect()->route('resident.home'),
+        default => view('dashboard'),
+    };
+})->name('dashboard');
 
 // Admin: Region Master Data (PBI-01 to PBI-04)
 Route::middleware(['auth', 'role:admin'])
@@ -52,17 +74,47 @@ Route::middleware(['auth', 'role:admin'])
         Route::resource('regions', RegionController::class)->except(['show']);
     });
 
-Route::middleware(['auth'])->get('/dashboard', function () {
-    return match (Auth::user()->role) {
-        'admin' => redirect()->route('admin.regions.index'),
-        'officer' => redirect()->route('reports.verification'),
-        'technician' => redirect('/technician/tasks'),
-        'resident' => redirect()->route('resident.home'),
-        default => view('dashboard'),
-    };
-})->name('dashboard');
+// Technician Data Management (PBI-09 to PBI-12)
+Route::middleware(['auth'])->group(function () {
+    Route::livewire('technicians', 'pages::technicians.index')->name('technicians.index');
+    Route::livewire('technicians/{technician}/edit', 'pages::technicians.edit')->name('technicians.edit');
+    Route::get('technicians/create', [TechnicianController::class, 'create'])->name('technicians.create');
+    Route::post('technicians', [TechnicianController::class, 'store'])->name('technicians.store');
+
+    Route::redirect('admin/technicians', '/technicians')->name('admin.technicians.index');
+});
+
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
+        Route::get('technicians/create', [TechnicianController::class, 'create'])->name('technicians.create');
+        Route::post('technicians', [TechnicianController::class, 'store'])->name('technicians.store');
+    });
 
 // Temporary Resident Landing Page after Register/Login
 Route::middleware(['auth', 'role:resident'])->get('/resident/home', function () {
-    return 'Resident Home - Login berhasil sebagai ' . Auth::user()->name;
+    return 'Resident Home - Login berhasil sebagai '.Auth::user()->name;
 })->name('resident.home');
+
+if (file_exists(__DIR__.'/settings.php')) {
+    require __DIR__.'/settings.php';
+}
+
+// Officer: Report Verification
+Route::middleware(['auth', 'role:officer'])
+    ->prefix('officer')
+    ->name('officer.')
+    ->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])
+            ->name('reports.index');
+
+        Route::get('/reports/{report}', [ReportController::class, 'show'])
+            ->name('reports.show');
+
+        Route::post('/reports/{report}/accept', [ReportController::class, 'accept'])
+            ->name('reports.accept');
+
+        Route::post('/reports/{report}/reject', [ReportController::class, 'reject'])
+            ->name('reports.reject');
+    });
