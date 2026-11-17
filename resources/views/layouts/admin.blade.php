@@ -286,7 +286,7 @@
             @elseif (View::hasSection('header_actions'))
                 @yield('header_actions')
             @elseif (isset($headerActionUrl))
-                <a href="{{ $headerActionUrl }}" class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-blue-700 transition">
+                <a href="{{ $headerActionUrl }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2563EB] hover:bg-blue-700 text-xs font-semibold text-white shadow-sm transition">
                     <span>+</span> {{ $headerActionLabel ?? 'Add' }}
                 </a>
             @endif
