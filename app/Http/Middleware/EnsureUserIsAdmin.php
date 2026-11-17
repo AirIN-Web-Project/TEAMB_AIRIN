@@ -8,9 +8,24 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureUserIsAdmin
 {
+    /**
+     * Handle an incoming request.
+     * Allows the request through only when the authenticated user has the admin role.
+     * Unauthenticated requests are redirected to the login page; non-admin users get 403.
+     */
     public function handle(Request $request, Closure $next): Response
     {
-        abort_unless($request->user()?->role === 'admin', 403);
+        if (! $request->user()) {
+            return redirect()->route('login');
+        }
+
+        $isAdmin = method_exists($request->user(), 'isAdmin')
+            ? $request->user()->isAdmin()
+            : $request->user()->role === 'admin';
+
+        if (! $isAdmin && $request->user()->role !== 'admin') {
+            abort(403, 'Unauthorized.');
+        }
 
         return $next($request);
     }

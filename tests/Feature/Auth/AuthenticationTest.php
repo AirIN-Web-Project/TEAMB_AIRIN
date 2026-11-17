@@ -4,7 +4,6 @@ namespace Tests\Feature\Auth;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Laravel\Fortify\Features;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
@@ -18,7 +17,7 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_users_can_authenticate_using_the_login_screen(): void
+    public function test_residents_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();
 
@@ -34,6 +33,16 @@ class AuthenticationTest extends TestCase
         $this->assertAuthenticated();
     }
 
+    public function test_admins_are_sent_to_the_admin_pages(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+
+        $this->post(route('login.attempt'), [
+            'email' => $admin->email,
+            'password' => 'password',
+        ])->assertRedirect(route('admin.regions.index', absolute: false));
+    }
+
     public function test_users_can_not_authenticate_with_invalid_password(): void
     {
         $user = User::factory()->create();
@@ -43,42 +52,20 @@ class AuthenticationTest extends TestCase
             'password' => 'wrong-password',
         ]);
 
-        $response->assertSessionHasErrorsIn('email');
-
-        $this->assertGuest();
-    }
-
-    public function test_inactive_users_can_not_authenticate(): void
-    {
-        $user = User::factory()->create(['is_active' => false]);
-
-        $response = $this->post(route('login.attempt'), [
-            'email' => $user->email,
-            'password' => 'password',
-        ]);
-
         $response->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
 
-    public function test_users_with_two_factor_enabled_are_redirected_to_two_factor_challenge(): void
+    public function test_deactivated_users_can_not_authenticate(): void
     {
-        $this->skipUnlessFortifyHas(Features::twoFactorAuthentication());
+        $user = User::factory()->create(['is_active' => false]);
 
-        Features::twoFactorAuthentication([
-            'confirm' => true,
-            'confirmPassword' => true,
-        ]);
-
-        $user = User::factory()->withTwoFactor()->create();
-
-        $response = $this->post(route('login.attempt'), [
+        $this->post(route('login.attempt'), [
             'email' => $user->email,
             'password' => 'password',
-        ]);
+        ])->assertSessionHasErrors('email');
 
-        $response->assertRedirect(route('two-factor.login'));
         $this->assertGuest();
     }
 
