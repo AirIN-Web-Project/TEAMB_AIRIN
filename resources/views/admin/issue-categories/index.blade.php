@@ -240,7 +240,8 @@
     @endforeach
 
     <style>
-        .confirm-dialog { border: none; border-radius: 14px; padding: 0; width: min(540px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(15, 23, 42, .25); color: #0f172a; }
+        /* margin:auto restores native centering removed by the layout's global margin reset */
+        .confirm-dialog { margin: auto; border: none; border-radius: 14px; padding: 0; width: min(540px, calc(100vw - 32px)); box-shadow: 0 20px 50px rgba(15, 23, 42, .25); color: #0f172a; }
         .confirm-dialog::backdrop { background: rgba(15, 23, 42, .45); }
         .confirm-dialog-body { padding: 28px; }
         .confirm-dialog-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 18px; }
