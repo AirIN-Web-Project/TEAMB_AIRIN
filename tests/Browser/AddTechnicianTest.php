@@ -23,9 +23,11 @@ class AddTechnicianTest extends DuskTestCase
                 ->visitRoute('admin.technicians.create')
                 ->type('name', 'Alex Technician')
                 ->type('email', 'alex.technician@example.com')
+                ->select('province', $region->province)
+                ->waitUntilEnabled('#region_id')
                 ->select('region_id', (string) $region->id)
                 ->press('Add Technician')
-                ->assertPathIs('/admin/technicians')
+                ->waitForRoute('technicians.index')
                 ->assertSee('Technician added successfully.');
         });
 
@@ -38,9 +40,32 @@ class AddTechnicianTest extends DuskTestCase
         ]);
     }
 
+    public function test_city_options_follow_the_selected_province(): void
+    {
+        $admin = $this->createAdmin();
+        $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
+        $bandung = Region::query()->where('name', 'Bandung')->firstOrFail();
+
+        $this->browse(function (Browser $browser) use ($admin, $semarang, $bandung): void {
+            $browser->loginAs($admin)
+                ->visitRoute('admin.technicians.create')
+                ->assertDisabled('region_id')
+                ->select('province', 'Jawa Tengah')
+                ->assertEnabled('region_id')
+                ->assertScript("document.querySelector('#region_id option[value=\"{$semarang->id}\"]').hidden", false)
+                ->assertScript("document.querySelector('#region_id option[value=\"{$bandung->id}\"]').hidden", true)
+                ->select('region_id', (string) $semarang->id)
+                ->select('province', 'Jawa Barat')
+                ->assertScript("document.querySelector('#region_id option[value=\"{$semarang->id}\"]').hidden", true)
+                ->assertScript("document.querySelector('#region_id option[value=\"{$bandung->id}\"]').hidden", false)
+                ->assertScript("document.querySelector('#region_id').value", '');
+        });
+    }
+
     public function test_empty_full_name_shows_the_required_error(): void
     {
         $this->assertValidationMessage([
+            'province' => 'Jawa Tengah',
             'email' => 'alex.technician@example.com',
             'region_id' => $this->createRegion()->id,
         ], 'Full name is required.');
@@ -49,6 +74,7 @@ class AddTechnicianTest extends DuskTestCase
     public function test_empty_email_shows_the_required_error(): void
     {
         $this->assertValidationMessage([
+            'province' => 'Jawa Tengah',
             'name' => 'Alex Technician',
             'region_id' => $this->createRegion()->id,
         ], 'E-mail is required.');
@@ -57,6 +83,7 @@ class AddTechnicianTest extends DuskTestCase
     public function test_invalid_email_shows_the_format_error(): void
     {
         $this->assertValidationMessage([
+            'province' => 'Jawa Tengah',
             'name' => 'Alex Technician',
             'email' => 'invalid-email',
             'region_id' => $this->createRegion()->id,
@@ -82,6 +109,7 @@ class AddTechnicianTest extends DuskTestCase
         ]);
 
         $this->assertValidationMessage([
+            'province' => 'Jawa Tengah',
             'name' => 'Alex Technician',
             'email' => $user->email,
             'region_id' => $region->id,
@@ -91,6 +119,7 @@ class AddTechnicianTest extends DuskTestCase
     public function test_missing_region_shows_the_required_error(): void
     {
         $this->assertValidationMessage([
+            'province' => 'Jawa Tengah',
             'name' => 'Alex Technician',
             'email' => 'alex.technician@example.com',
         ], 'Select an assigned region.');
@@ -118,7 +147,10 @@ class AddTechnicianTest extends DuskTestCase
             $browser->loginAs($admin)->visitRoute('admin.technicians.create');
 
             foreach ($fields as $field => $value) {
-                if ($field === 'region_id') {
+                if ($field === 'province') {
+                    $browser->select($field, (string) $value)
+                        ->waitUntilEnabled('#region_id');
+                } elseif ($field === 'region_id') {
                     $browser->select($field, (string) $value);
                 } else {
                     $browser->type($field, (string) $value);
@@ -126,6 +158,7 @@ class AddTechnicianTest extends DuskTestCase
             }
 
             $browser->press('Add Technician')
+                ->waitForText($message)
                 ->assertSee($message)
                 ->assertSee('Review the highlighted fields before adding this technician.');
         });
@@ -138,6 +171,9 @@ class AddTechnicianTest extends DuskTestCase
 
     private function createRegion(): Region
     {
-        return Region::create(['name' => fake()->unique()->city().' Region']);
+        return Region::create([
+            'name' => fake()->unique()->city(),
+            'province' => 'Jawa Tengah',
+        ]);
     }
 }

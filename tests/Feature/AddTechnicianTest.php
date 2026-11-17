@@ -17,15 +17,16 @@ class AddTechnicianTest extends TestCase
     {
         $this->withoutVite();
         $admin = User::factory()->create(['role' => 'admin']);
-        $region = Region::firstOrCreate(['name' => 'Central Region']);
+        $region = Region::firstOrCreate(['name' => 'Semarang'], ['province' => 'Jawa Tengah']);
 
         $response = $this->actingAs($admin)->post(route('admin.technicians.store'), [
             'name' => 'Alex Technician',
             'email' => 'alex.technician@example.com',
+            'province' => 'Jawa Tengah',
             'region_id' => $region->id,
         ]);
 
-        $response->assertRedirect(route('admin.technicians.index'))
+        $response->assertRedirect(route('technicians.index'))
             ->assertSessionHas('success', 'Technician added successfully.');
 
         $technician = Technician::query()->where('email', 'alex.technician@example.com')->firstOrFail();
@@ -41,14 +42,15 @@ class AddTechnicianTest extends TestCase
     {
         $this->withoutVite();
         $admin = User::factory()->create(['role' => 'admin']);
-        Region::firstOrCreate(['name' => 'Central Region']);
+        Region::firstOrCreate(['name' => 'Semarang'], ['province' => 'Jawa Tengah']);
 
         $this->actingAs($admin)
             ->get(route('admin.technicians.create'))
             ->assertOk()
             ->assertSee('Add a technician')
             ->assertSee('Technician Details')
-            ->assertSee('Central Region')
+            ->assertSee('Jawa Tengah')
+            ->assertSee('Semarang')
             ->assertSee("Use the technician's full name.", false)
             ->assertDontSee('Confirm password');
     }
@@ -66,6 +68,7 @@ class AddTechnicianTest extends TestCase
         $response->assertOk()
             ->assertSee('Full name is required.')
             ->assertSee('E-mail is required.')
+            ->assertSee('Select a province.')
             ->assertSee('Select an assigned region.')
             ->assertSee('Review the highlighted fields before adding this technician.');
     }
@@ -79,11 +82,28 @@ class AddTechnicianTest extends TestCase
             ->post(route('admin.technicians.store'), [
                 'name' => 'Alex Technician',
                 'email' => 'invalid-email',
-                'region_id' => Region::firstOrCreate(['name' => 'South Region'])->id,
+                'province' => 'Jawa Tengah',
+                'region_id' => Region::firstOrCreate(['name' => 'Semarang'], ['province' => 'Jawa Tengah'])->id,
             ]);
 
         $response->assertSessionHasErrors(['email']);
         $this->assertSame('Enter a valid e-mail address.', session('errors')->getBag('default')->first('email'));
+    }
+
+    public function test_city_must_belong_to_the_selected_province(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
+
+        $response = $this->actingAs($admin)->post(route('admin.technicians.store'), [
+            'name' => 'Alex Technician',
+            'email' => 'alex.technician@example.com',
+            'province' => 'Jawa Barat',
+            'region_id' => $semarang->id,
+        ]);
+
+        $response->assertSessionHasErrors('region_id');
+        $this->assertDatabaseMissing('users', ['email' => 'alex.technician@example.com']);
     }
 
     public function test_duplicate_email_shows_the_requested_message(): void
@@ -94,7 +114,7 @@ class AddTechnicianTest extends TestCase
             'email' => 'existing.technician@example.com',
             'role' => 'technician',
         ]);
-        $region = Region::firstOrCreate(['name' => 'North Region']);
+        $region = Region::firstOrCreate(['name' => 'Semarang'], ['province' => 'Jawa Tengah']);
         Technician::create([
             'user_id' => $existingUser->id,
             'name' => $existingUser->name,
@@ -107,6 +127,7 @@ class AddTechnicianTest extends TestCase
             ->post(route('admin.technicians.store'), [
                 'name' => 'Alex Technician',
                 'email' => $existingUser->email,
+                'province' => 'Jawa Tengah',
                 'region_id' => $region->id,
             ]);
 
