@@ -15,9 +15,11 @@ return new class extends Migration
                 ->constrained('regions')
                 ->nullOnDelete();
             $table->string('phone', 20)->nullable()->after('email');
-            $table->enum('role', ['resident', 'officer', 'technician', 'admin'])
-                ->default('resident')
-                ->after('password');
+            if (! Schema::hasColumn('users', 'role')) {
+                $table->enum('role', ['resident', 'officer', 'technician', 'admin'])
+                    ->default('resident')
+                    ->after('password');
+            }
             $table->boolean('is_active')->default(true)->after('role');
         });
     }
@@ -26,7 +28,7 @@ return new class extends Migration
     {
         Schema::table('users', function (Blueprint $table) {
             $table->dropForeign(['region_id']);
-            $table->dropColumn(['region_id', 'phone', 'role', 'is_active']);
+            $table->dropColumn(['region_id', 'phone', 'is_active']);
         });
     }
 };

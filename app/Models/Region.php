@@ -20,6 +20,11 @@ class Region extends Model
         'level',
     ];
 
+    public function reports(): HasMany
+    {
+        return $this->hasMany(Report::class);
+    }
+
     // Parent region (e.g., Sub-district -> District)
     public function parent(): BelongsTo
     {
