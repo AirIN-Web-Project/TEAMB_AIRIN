@@ -6,9 +6,11 @@ use App\Actions\Fortify\CreateNewUser;
 use App\Actions\Fortify\ResetUserPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Support\Str;
+use Illuminate\Support\Timebox;
 use Laravel\Fortify\Fortify;
 
 class FortifyServiceProvider extends ServiceProvider
@@ -38,6 +40,24 @@ class FortifyServiceProvider extends ServiceProvider
     {
         Fortify::resetUserPasswordsUsing(ResetUserPassword::class);
         Fortify::createUsersUsing(CreateNewUser::class);
+        Fortify::authenticateUsing(function (Request $request) {
+            $provider = Auth::guard(config('fortify.guard'))->getProvider();
+
+            return (new Timebox)->call(function () use ($request, $provider) {
+                $credentials = $request->only(Fortify::username(), 'password');
+                $user = $provider->retrieveByCredentials($credentials);
+
+                if (! $user || ! $provider->validateCredentials($user, ['password' => $request->password]) || ! $user->is_active) {
+                    return null;
+                }
+
+                if (config('hashing.rehash_on_login', true) && method_exists($provider, 'rehashPasswordIfRequired')) {
+                    $provider->rehashPasswordIfRequired($user, ['password' => $request->password]);
+                }
+
+                return $user;
+            }, 200000);
+        });
     }
 
     /**
