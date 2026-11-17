@@ -5,14 +5,11 @@ namespace Tests\Browser;
 use App\Models\Region;
 use App\Models\Technician;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class EditTechnicianTest extends DuskTestCase
 {
-    use DatabaseMigrations;
-
     /**
      * PBI-11: Edit Technician
      * TC.EditTechnician.001 - Positive: change region and availability.

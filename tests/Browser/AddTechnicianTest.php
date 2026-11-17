@@ -5,20 +5,20 @@ namespace Tests\Browser;
 use App\Models\Region;
 use App\Models\Technician;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class AddTechnicianTest extends DuskTestCase
 {
-    use DatabaseMigrations;
-
     /**
      * PBI-09: Add Technician
      * TC.AddTechnician.001 - Positive: admin adds a technician with valid data.
      */
     public function test_t_c_add_technician_001(): void
     {
+        Technician::where('email', 'budi.santoso@airin.test')->delete();
+        User::where('email', 'budi.santoso@airin.test')->delete();
+
         $admin = User::factory()->create();
         $region = Region::query()->where('name', 'Semarang')->first() ?? Region::first();
 
@@ -53,9 +53,13 @@ class AddTechnicianTest extends DuskTestCase
     public function test_t_c_add_technician_002(): void
     {
         $admin = User::factory()->create();
-        $existingUser = User::factory()->create([
-            'email' => 'existing.user@airin.test',
-        ]);
+        $existingUser = User::firstOrCreate(
+            ['email' => 'existing.user@airin.test'],
+            [
+                'name' => 'Existing User',
+                'password' => bcrypt('password'),
+            ]
+        );
         $region = Region::query()->where('name', 'Semarang')->first() ?? Region::first();
 
         $initialTechniciansCount = Technician::count();

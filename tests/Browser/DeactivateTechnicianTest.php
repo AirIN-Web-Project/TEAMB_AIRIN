@@ -4,14 +4,11 @@ namespace Tests\Browser;
 
 use App\Models\Technician;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class DeactivateTechnicianTest extends DuskTestCase
 {
-    use DatabaseMigrations;
-
     /**
      * PBI-12: Deactivate Technician
      * TC.DeactivateTechnician.001 - Positive: deactivate after confirmation.

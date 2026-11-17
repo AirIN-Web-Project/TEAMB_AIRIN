@@ -5,14 +5,11 @@ namespace Tests\Browser;
 use App\Models\Region;
 use App\Models\Technician;
 use App\Models\User;
-use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
 
 class TechnicianListTest extends DuskTestCase
 {
-    use DatabaseMigrations;
-
     /**
      * PBI-10: Technician List (Manage Technicians)
      * TC.TechnicianList.001 - Positive: admin views the technician list.
@@ -120,6 +117,9 @@ class TechnicianListTest extends DuskTestCase
     {
         $admin = User::factory()->create();
         $semarang = Region::query()->where('name', 'Semarang')->firstOrFail();
+
+        // Make sure inactive technicians do not exist in Semarang
+        Technician::where('region_id', $semarang->id)->where('is_active', false)->delete();
 
         Technician::factory()->create([
             'region_id' => $semarang->id,
