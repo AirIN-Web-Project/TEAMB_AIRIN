@@ -41,7 +41,7 @@
                 </nav>
 
                 <div class="mt-auto flex items-center gap-2 border-t border-slate-800 px-3 py-3">
-                    <span class="flex size-8 items-center justify-center rounded-full bg-slate-700 text-[10px]">{{ auth()->user()->initials() }}</span>
+                    <span class="flex size-8 items-center justify-center rounded-full bg-slate-700 text-[10px]">{{ auth()->user()?->initials() ?? 'AD' }}</span>
                     <div class="min-w-0 text-[10px] leading-4">
                         <div class="truncate font-medium">{{ auth()->user()->name }}</div>
                         <div class="text-slate-400">Admin</div>

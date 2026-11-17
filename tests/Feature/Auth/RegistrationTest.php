@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Auth;
 
+use App\Models\Region;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Fortify\Features;
 use Tests\TestCase;
@@ -26,16 +27,23 @@ class RegistrationTest extends TestCase
 
     public function test_new_users_can_register(): void
     {
+        $region = Region::create([
+            'code' => 'REG-TEST-01',
+            'name' => 'Test District',
+            'level' => 'district',
+        ]);
+
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
             'email' => 'test@example.com',
+            'region_id' => $region->id,
             'password' => 'password',
             'password_confirmation' => 'password',
         ]);
 
         $response->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('login', absolute: false));
 
-        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', ['email' => 'test@example.com']);
     }
 }

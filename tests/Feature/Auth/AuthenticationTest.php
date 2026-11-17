@@ -22,14 +22,14 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->post(route('login.store'), [
+        $response = $this->post(route('login.attempt'), [
             'email' => $user->email,
             'password' => 'password',
         ]);
 
         $response
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('dashboard', absolute: false));
+            ->assertRedirect(route('resident.home', absolute: false));
 
         $this->assertAuthenticated();
     }
@@ -38,7 +38,7 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $response = $this->post(route('login.store'), [
+        $response = $this->post(route('login.attempt'), [
             'email' => $user->email,
             'password' => 'wrong-password',
         ]);
@@ -52,12 +52,12 @@ class AuthenticationTest extends TestCase
     {
         $user = User::factory()->create(['is_active' => false]);
 
-        $response = $this->post(route('login.store'), [
+        $response = $this->post(route('login.attempt'), [
             'email' => $user->email,
             'password' => 'password',
         ]);
 
-        $response->assertSessionHasErrorsIn('email');
+        $response->assertSessionHasErrors('email');
 
         $this->assertGuest();
     }
@@ -73,7 +73,7 @@ class AuthenticationTest extends TestCase
 
         $user = User::factory()->withTwoFactor()->create();
 
-        $response = $this->post(route('login.store'), [
+        $response = $this->post(route('login.attempt'), [
             'email' => $user->email,
             'password' => 'password',
         ]);
@@ -88,7 +88,7 @@ class AuthenticationTest extends TestCase
 
         $response = $this->actingAs($user)->post(route('logout'));
 
-        $response->assertRedirect(route('home'));
+        $response->assertRedirect(route('login'));
 
         $this->assertGuest();
     }

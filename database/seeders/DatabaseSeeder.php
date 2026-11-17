@@ -4,40 +4,72 @@ namespace Database\Seeders;
 
 use App\Models\Region;
 use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use RuntimeException;
+use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        $adminPassword = env('AIRIN_ADMIN_PASSWORD');
+        $adminPassword = env('AIRIN_ADMIN_PASSWORD', 'Admin123!');
 
-        if (! is_string($adminPassword) || $adminPassword === '') {
-            throw new RuntimeException('Set AIRIN_ADMIN_PASSWORD before seeding the admin account.');
-        }
+        $cilodong = Region::firstOrCreate(
+            ['code' => 'CLD'],
+            [
+                'parent_id' => null,
+                'name' => 'Cilodong',
+                'level' => 'district',
+            ]
+        );
 
-        // User::factory(10)->create();
+        $sukamaju = Region::firstOrCreate(
+            ['code' => 'CLD-01'],
+            [
+                'parent_id' => $cilodong->id,
+                'name' => 'Sukamaju',
+                'level' => 'sub_district',
+            ]
+        );
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+        Region::firstOrCreate(
+            ['code' => 'CLD-01-0302'],
+            [
+                'parent_id' => $sukamaju->id,
+                'name' => 'RT 03/RW 02',
+                'level' => 'neighborhood_unit',
+            ]
+        );
+
+        Region::firstOrCreate(
+            ['code' => 'CLD-01-0504'],
+            [
+                'parent_id' => $sukamaju->id,
+                'name' => 'RT 05/RW 04',
+                'level' => 'neighborhood_unit',
+            ]
+        );
+
+        User::firstOrCreate(
+            ['email' => 'admin@airin.id'],
+            [
+                'region_id' => null,
+                'name' => 'Siti Nabila',
+                'phone' => '081234567890',
+                'password' => Hash::make('password'),
+                'role' => 'admin',
+                'is_active' => true,
+            ]
+        );
 
         User::firstOrCreate(
             ['email' => 'admin@airin.local'],
             [
                 'name' => 'AirIN Admin',
-                'password' => $adminPassword,
+                'password' => Hash::make($adminPassword),
                 'role' => 'admin',
                 'email_verified_at' => now(),
-            ],
+                'is_active' => true,
+            ]
         );
 
         foreach ([
