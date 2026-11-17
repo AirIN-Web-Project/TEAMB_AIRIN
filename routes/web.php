@@ -3,11 +3,11 @@
 use App\Http\Controllers\Admin\IssueCategoryController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\ReportController;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
 

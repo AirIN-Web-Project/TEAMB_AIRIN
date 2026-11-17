@@ -99,7 +99,7 @@ class ReportController extends Controller
                 'changed_by' => auth()->id(),
                 'from_status' => ReportStatus::Pending,
                 'to_status' => ReportStatus::Accepted,
-                'note' => 'Report accepted with ' . $validated['priority'] . ' priority.',
+                'note' => 'Report accepted with '.$validated['priority'].' priority.',
             ]);
         });
 
