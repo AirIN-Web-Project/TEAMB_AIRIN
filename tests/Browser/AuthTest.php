@@ -10,7 +10,7 @@ use Tests\DuskTestCase;
 
 class AuthTest extends DuskTestCase
 {
-    public function testTcAuth001_LoginPositive(): void
+    public function test_tc_auth001_login_positive(): void
     {
         User::updateOrCreate(
             ['email' => 'admin@airin.id'],
@@ -34,7 +34,7 @@ class AuthTest extends DuskTestCase
         });
     }
 
-    public function testTcAuth002_LoginNegative(): void
+    public function test_tc_auth002_login_negative(): void
     {
         $this->browse(function (Browser $browser) {
             $browser->logout()
@@ -47,7 +47,7 @@ class AuthTest extends DuskTestCase
         });
     }
 
-    public function testTcAuth003_RegisterPositive(): void
+    public function test_tc_auth003_register_positive(): void
     {
         $region = Region::first();
         User::where('email', 'warga.dusk@airin.id')->delete();
@@ -70,7 +70,7 @@ class AuthTest extends DuskTestCase
         User::where('email', 'warga.dusk@airin.id')->delete();
     }
 
-    public function testTcAuth004_RegisterNegativeDuplicateEmail(): void
+    public function test_tc_auth004_register_negative_duplicate_email(): void
     {
         $region = Region::first();
 
