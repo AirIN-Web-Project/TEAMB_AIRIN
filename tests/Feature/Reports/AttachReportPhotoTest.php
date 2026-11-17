@@ -67,19 +67,21 @@ class AttachReportPhotoTest extends TestCase
 
     public function test_photo_must_be_a_jpg_or_png(): void
     {
-        Livewire::actingAs(User::factory()->create())
+        $component = Livewire::actingAs(User::factory()->create())
             ->test('pages::reports.create')
-            ->set('photo', UploadedFile::fake()->create('report.pdf', 100, 'application/pdf'))
-            ->call('save')
+            ->set('photo', UploadedFile::fake()->create('report.gif', 100, 'image/gif'))
             ->assertHasErrors('photo');
+
+        $this->assertSame('Photo must be a JPG or PNG file.', $component->errors()->first('photo'));
     }
 
     public function test_photo_must_not_be_larger_than_5_mb(): void
     {
-        Livewire::actingAs(User::factory()->create())
+        $component = Livewire::actingAs(User::factory()->create())
             ->test('pages::reports.create')
             ->set('photo', UploadedFile::fake()->image('large.jpg')->size(5121))
-            ->call('save')
-            ->assertHasErrors(['photo' => 'max']);
+            ->assertHasErrors('photo');
+
+        $this->assertSame('Photo exceeds 5 MB. Choose another photo.', $component->errors()->first('photo'));
     }
 }

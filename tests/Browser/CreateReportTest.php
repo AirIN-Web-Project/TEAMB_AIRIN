@@ -28,7 +28,7 @@ class CreateReportTest extends DuskTestCase
                 ->type('description', 'No water since this morning; all of RW 03 is affected.')
                 ->type('address', 'Jl. Dago Asri No. 12, near the guard post')
                 ->press('Submit Report')
-                ->waitForText('Report submitted successfully.')
+                ->waitForText('Report Submitted Successfully')
                 ->assertPathIs('/reports/create');
         });
 

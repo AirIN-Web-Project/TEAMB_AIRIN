@@ -48,19 +48,19 @@ class CreateReportTest extends TestCase
         $region = Region::factory()->create();
         $category = IssueCategory::factory()->create();
 
-        Livewire::actingAs($user)
+        $component = Livewire::actingAs($user)
             ->test('pages::reports.create')
             ->set('regionId', (string) $region->id)
             ->set('categoryId', (string) $category->id)
             ->set('description', 'No water since this morning; all of RW 03 is affected.')
             ->set('address', 'Jl. Dago Asri No. 12, near the guard post')
             ->call('save')
-            ->assertHasNoErrors()
-            ->assertRedirect(route('reports.create'));
-
-        $this->assertSame('Report submitted successfully.', session('success'));
+            ->assertHasNoErrors();
 
         $report = Report::query()->sole();
+
+        $component->assertSee('Report Submitted Successfully')
+            ->assertSee($report->ticket_number);
 
         $this->assertSame($user->id, $report->resident_id);
         $this->assertSame($region->id, $report->region_id);

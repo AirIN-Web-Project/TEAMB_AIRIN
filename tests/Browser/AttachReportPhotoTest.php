@@ -34,7 +34,7 @@ class AttachReportPhotoTest extends DuskTestCase
                     ->attach('photo', $photo)
                     ->waitForText(basename($photo))
                     ->press('Submit Report')
-                    ->waitForText('Report submitted successfully.');
+                    ->waitForText('Report Submitted Successfully');
             });
 
             $report = Report::query()->sole();
