@@ -11,7 +11,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* ── Admin layout design tokens ── */
-        *, *::before, *::after { box-sizing: border-box; }
+        @layer base {
+            *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        }
 
         body {
             font-family: 'Inter', sans-serif;
