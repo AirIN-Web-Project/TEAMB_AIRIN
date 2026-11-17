@@ -27,6 +27,14 @@ class Region extends Model
         return $this->belongsTo(Region::class, 'parent_id');
     }
 
+    /**
+     * Get the region name with its parent, e.g. "Cilodong › Sukamaju".
+     */
+    public function label(): string
+    {
+        return $this->parent ? $this->parent->name.' › '.$this->name : $this->name;
+    }
+
     // Child regions (e.g., District -> Sub-districts)
     public function children(): HasMany
     {
