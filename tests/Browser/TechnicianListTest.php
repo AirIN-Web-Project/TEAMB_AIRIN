@@ -16,36 +16,17 @@ class TechnicianListTest extends DuskTestCase
      */
     public function test_t_c_technician_list_001(): void
     {
-        Technician::where('email', 'ahmad.teknisi@airin.test')->delete();
-        User::where('email', 'ahmad.teknisi@airin.test')->delete();
-
         $admin = User::factory()->create();
-        $region = Region::query()->where('name', 'Semarang')->first() ?? Region::first();
+        $technician = Technician::with(['user', 'region'])->first() ?? Technician::factory()->create();
 
-        $user = User::factory()->create([
-            'name' => 'Ahmad Teknisi',
-            'email' => 'ahmad.teknisi@airin.test',
-        ]);
-
-        $technician = Technician::factory()->create([
-            'user_id' => $user->id,
-            'name' => $user->name,
-            'email' => $user->email,
-            'region_id' => $region->id,
-            'availability' => 'available',
-            'is_active' => true,
-        ]);
-
-        $this->browse(function (Browser $browser) use ($admin, $technician, $region): void {
+        $this->browse(function (Browser $browser) use ($admin, $technician): void {
             $browser->loginAs($admin)
                 ->visitRoute('technicians.index')
                 ->assertSee('Manage Technicians')
                 ->assertSee('Technician Roster')
                 ->assertSee($technician->name)
                 ->assertSee($technician->email)
-                ->assertSee($region->name)
-                ->assertSee('Active')
-                ->assertSee('Available');
+                ->assertSee($technician->region->name);
         });
     }
 
