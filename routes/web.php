@@ -3,11 +3,11 @@
 use App\Http\Controllers\Admin\IssueCategoryController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\AuthController;
-use App\Livewire\ReportVerificationDetails;
-use App\Livewire\ReportVerificationQueue;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
+use App\Livewire\ReportVerificationDetails;
+use App\Livewire\ReportVerificationQueue;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 

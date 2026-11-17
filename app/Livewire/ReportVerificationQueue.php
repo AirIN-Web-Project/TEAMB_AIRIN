@@ -26,7 +26,6 @@ class ReportVerificationQueue extends Component
 
     public $appliedSearch = '';
 
-
     public $assignedCategoriesCount = 3;
 
     protected $queryString = [
@@ -51,7 +50,6 @@ class ReportVerificationQueue extends Component
 
         // Fetch officer region info
         if (auth()->check() && auth()->user()->region) {
-
 
         }
         $this->assignedCategoriesCount = IssueCategory::where('is_active', true)->count();
