@@ -18,6 +18,7 @@ class Region extends Model
         'code',
         'name',
         'level',
+        'province',
     ];
 
     // Parent region (e.g., Sub-district -> District)
@@ -38,6 +39,12 @@ class Region extends Model
         return $this->hasMany(User::class, 'region_id');
     }
 
+    // Technicians assigned to this region
+    public function technicians(): HasMany
+    {
+        return $this->hasMany(Technician::class);
+    }
+
     // Helper for Indonesian UI badge/label
     public function getLevelLabelAttribute(): string
     {
@@ -45,7 +52,7 @@ class Region extends Model
             'district' => 'Kecamatan',
             'sub_district' => 'Kelurahan',
             'neighborhood_unit' => 'RT/RW',
-            default => $this->level,
+            default => (string) $this->level,
         };
     }
 

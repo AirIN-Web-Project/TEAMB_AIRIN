@@ -125,7 +125,7 @@ class RegionController extends Controller
         $validated = $request->validate([
             'level' => ['required', Rule::in(['district', 'sub_district', 'neighborhood_unit'])],
             'parent_id' => [
-                Rule::requiredIf(fn() => in_array($request->level, ['sub_district', 'neighborhood_unit'])),
+                Rule::requiredIf(fn () => in_array($request->level, ['sub_district', 'neighborhood_unit'])),
                 'nullable',
                 'exists:regions,id',
             ],
@@ -140,7 +140,7 @@ class RegionController extends Controller
                 'string',
                 'max:100',
                 Rule::unique('regions', 'name')
-                    ->where(fn($query) => $query->where('parent_id', $parentId))
+                    ->where(fn ($query) => $query->where('parent_id', $parentId))
                     ->ignore($ignoreId),
             ],
         ], [

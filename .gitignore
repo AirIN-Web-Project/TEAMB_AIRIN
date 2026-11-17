@@ -9,6 +9,7 @@
 /vendor
 .env
 .env.backup
+.env.dusk.local
 .env.production
 .phpactor.json
 .phpunit.result.cache
@@ -38,3 +39,4 @@ yarn-error.log
 /boost.json
 /opencode.json
 /opencode.jsonc
+.env.dusk.local
