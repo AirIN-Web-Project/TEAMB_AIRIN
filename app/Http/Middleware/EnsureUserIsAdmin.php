@@ -1,0 +1,28 @@
+<?php
+
+namespace App\Http\Middleware;
+
+use Closure;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+
+class EnsureUserIsAdmin
+{
+    /**
+     * Handle an incoming request.
+     * Allows the request through only when the authenticated user has the admin role.
+     * Unauthenticated requests are redirected to the login page; non-admin users get 403.
+     */
+    public function handle(Request $request, Closure $next): Response
+    {
+        if (! $request->user()) {
+            return redirect()->route('login');
+        }
+
+        if (! $request->user()->isAdmin()) {
+            abort(403, 'Unauthorized.');
+        }
+
+        return $next($request);
+    }
+}
