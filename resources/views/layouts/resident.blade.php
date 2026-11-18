@@ -73,7 +73,7 @@
                     <div class="text-[11px] text-[#8993a6]">
                         Resident
                         <span class="mx-1">/</span>
-                        <span class="font-semibold text-[#28354a]">Create Report</span>
+                        <span class="font-semibold text-[#28354a]">{{ $title ?? 'Resident' }}</span>
                     </div>
 
                     <div class="flex items-center gap-3">

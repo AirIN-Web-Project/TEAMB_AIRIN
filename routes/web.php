@@ -42,8 +42,9 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
         ->name('issue-categories.deactivate');
 });
 
-// Resident: Report History & Details (PBI-17 to PBI-20)
+// Resident: Home, Report History & Details (PBI-17 to PBI-20)
 Route::middleware(['auth', 'role:resident'])->group(function () {
+    Route::livewire('resident/home', 'pages::resident.home')->name('resident.home');
     Route::livewire('reports/create', 'pages::reports.create')->name('reports.create');
     Route::livewire('reports', 'pages::reports.index')->name('reports.index');
     Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
@@ -91,11 +92,6 @@ Route::prefix('admin')
         Route::get('technicians/create', [TechnicianController::class, 'create'])->name('technicians.create');
         Route::post('technicians', [TechnicianController::class, 'store'])->name('technicians.store');
     });
-
-// Temporary Resident Landing Page after Register/Login
-Route::middleware(['auth', 'role:resident'])->get('/resident/home', function () {
-    return 'Resident Home - Login berhasil sebagai '.Auth::user()->name;
-})->name('resident.home');
 
 if (file_exists(__DIR__.'/settings.php')) {
     require __DIR__.'/settings.php';
