@@ -2,8 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Enums\ReportStatus;
-use App\Models\Report;
+use App\Services\MiniDashboardStats;
 use Illuminate\View\View;
 
 /**
@@ -12,70 +11,26 @@ use Illuminate\View\View;
 class MiniDashboardController extends Controller
 {
     /**
-     * Order of the status cards, following the PG-12 mockup.
-     *
-     * @var list<ReportStatus>
+     * Number of overdue reports listed in the table.
      */
-    private const CARD_ORDER = [
-        ReportStatus::Pending,
-        ReportStatus::Accepted,
-        ReportStatus::Assigned,
-        ReportStatus::InProgress,
-        ReportStatus::Completed,
-        ReportStatus::Closed,
-        ReportStatus::Rejected,
-        ReportStatus::Cancelled,
-    ];
+    private const OVERDUE_LIST_LIMIT = 10;
 
     /**
-     * Status values stored by older seeders that mean the same as a current status.
-     *
-     * @var array<string, ReportStatus>
+     * Show reports per status (PBI-41), per region and category (PBI-42),
+     * and overdue reports with the average handling time (PBI-43).
      */
-    private const LEGACY_STATUSES = [
-        'New' => ReportStatus::Pending,
-    ];
-
-    /**
-     * Show the number of reports per status (PBI-41).
-     */
-    public function index(): View
+    public function index(MiniDashboardStats $stats): View
     {
-        $statusCounts = $this->countReportsPerStatus();
+        $overdueReports = $stats->overdueReports();
 
         return view('mini-dashboard.index', [
-            'statusCounts' => $statusCounts,
-            'totalReports' => Report::count(),
+            'statusCounts' => $stats->statusCounts(),
+            'totalReports' => $stats->totalReports(),
+            'regionCounts' => $stats->regionCounts(),
+            'categoryCounts' => $stats->categoryCounts(),
+            'overdueCount' => $overdueReports->count(),
+            'overdueReports' => $overdueReports->take(self::OVERDUE_LIST_LIMIT),
+            'averageHandling' => $stats->averageHandlingTime(),
         ]);
-    }
-
-    /**
-     * Count the reports in each status. Every report is counted once, by its current status.
-     *
-     * @return array<string, array{status: ReportStatus, count: int}>
-     */
-    private function countReportsPerStatus(): array
-    {
-        $counts = [];
-
-        foreach (self::CARD_ORDER as $status) {
-            $counts[$status->value] = ['status' => $status, 'count' => 0];
-        }
-
-        $rows = Report::query()
-            ->toBase()
-            ->selectRaw('status, count(*) as aggregate')
-            ->groupBy('status')
-            ->pluck('aggregate', 'status');
-
-        foreach ($rows as $value => $total) {
-            $status = ReportStatus::tryFrom($value) ?? self::LEGACY_STATUSES[$value] ?? null;
-
-            if ($status !== null) {
-                $counts[$status->value]['count'] += (int) $total;
-            }
-        }
-
-        return $counts;
     }
 }
