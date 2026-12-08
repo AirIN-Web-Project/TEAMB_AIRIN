@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\IssueCategoryController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\MiniDashboardController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
@@ -60,12 +61,21 @@ Route::post('/logout', [AuthController::class, 'logout'])
 Route::middleware('auth')->get('/dashboard', function () {
     return match (Auth::user()?->role) {
         'admin' => redirect()->route('admin.regions.index'),
-        'officer' => redirect()->route('reports.verification'),
+        'officer' => redirect()->route('officer.dashboard'),
         'technician' => redirect('/technician/tasks'),
         'resident' => redirect()->route('resident.home'),
         default => view('dashboard'),
     };
 })->name('dashboard');
+
+// Officer & Admin: Mini Dashboard (Feature 12, PBI-41 to PBI-43)
+Route::middleware(['auth', 'role:officer'])
+    ->get('officer/dashboard', [MiniDashboardController::class, 'index'])
+    ->name('officer.dashboard');
+
+Route::middleware(['auth', 'role:admin'])
+    ->get('admin/dashboard', [MiniDashboardController::class, 'index'])
+    ->name('admin.dashboard');
 
 // Admin: Region Master Data (PBI-01 to PBI-04)
 Route::middleware(['auth', 'role:admin'])

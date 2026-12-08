@@ -204,9 +204,18 @@
         <nav class="sidebar-nav">
             <div class="sidebar-section-label">Operations Menu</div>
 
-            @if (Route::has('dashboard'))
-            <a href="{{ route('dashboard') }}"
-               class="sidebar-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            @php
+                $sidebarRole = auth()->user()?->role;
+                $dashboardRoute = match ($sidebarRole) {
+                    'admin' => 'admin.dashboard',
+                    'officer' => 'officer.dashboard',
+                    default => 'dashboard',
+                };
+            @endphp
+
+            @if (Route::has($dashboardRoute))
+            <a href="{{ route($dashboardRoute) }}"
+               class="sidebar-item {{ request()->routeIs('dashboard', 'admin.dashboard', 'officer.dashboard') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
                     <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
@@ -215,7 +224,16 @@
             </a>
             @endif
 
-            @if (Route::has('reports.index'))
+            @if ($sidebarRole === 'officer' && Route::has('officer.reports.index'))
+            <a href="{{ route('officer.reports.index') }}"
+               class="sidebar-item {{ request()->routeIs('officer.reports.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4"/>
+                    <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                </svg>
+                Verify Reports
+            </a>
+            @elseif (Route::has('reports.index'))
             <a href="{{ route('reports.index') }}"
                class="sidebar-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -226,7 +244,7 @@
             </a>
             @endif
 
-            @if (Route::has('admin.regions.index'))
+            @if ($sidebarRole === 'admin' && Route::has('admin.regions.index'))
             <a href="{{ route('admin.regions.index') }}"
                class="sidebar-item {{ request()->routeIs('admin.regions.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -246,7 +264,7 @@
             </a>
             @endif
 
-            @if (Route::has('admin.issue-categories.index'))
+            @if ($sidebarRole === 'admin' && Route::has('admin.issue-categories.index'))
             <a href="{{ route('admin.issue-categories.index') }}"
                class="sidebar-item {{ request()->routeIs('admin.issue-categories.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
