@@ -36,6 +36,7 @@ class ReportVerificationQueue extends Component
 
     public function mount(): void
     {
+        abort_unless(auth()->check() && auth()->user()->role === 'officer' && auth()->user()->is_active, 403);
         // By default, if Kebayoran Baru exists, set default filter to Kebayoran Baru matching mockup
         $defaultRegion = Region::where('name', 'Kebayoran Baru')->first();
         if ($defaultRegion && $this->appliedRegion === 'all' && ! request()->has('appliedRegion')) {

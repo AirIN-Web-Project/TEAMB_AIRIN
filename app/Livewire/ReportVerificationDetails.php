@@ -13,6 +13,7 @@ class ReportVerificationDetails extends Component
 
     public function mount(Report $report): void
     {
+        abort_unless(auth()->check() && auth()->user()->role === 'officer' && auth()->user()->is_active, 403);
         $this->report = $report->load(['region', 'category', 'verifiedBy']);
     }
 
