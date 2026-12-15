@@ -100,6 +100,11 @@ class Report extends Model
         return $this->hasMany(ReportStatusHistory::class);
     }
 
+    public function reportNotifications(): HasMany
+    {
+        return $this->hasMany(ReportNotification::class, 'report_id');
+    }
+
     /**
      * Determine whether no officer has verified the report yet.
      */
