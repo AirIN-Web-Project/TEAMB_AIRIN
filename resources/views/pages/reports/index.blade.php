@@ -11,7 +11,8 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Title('Report History')] class extends Component {
+new #[Title('Report History')] class extends Component
+{
     use WithPagination;
 
     public string $status = '';
@@ -79,7 +80,6 @@ new #[Title('Report History')] class extends Component {
 
         return ($endOfDay ? $day->endOfDay() : $day->startOfDay())->timezone(config('app.timezone'));
     }
-
 }; ?>
 
 <section class="w-full">
@@ -168,6 +168,9 @@ new #[Title('Report History')] class extends Component {
                                     <flux:link :href="route('reports.show', $report)" wire:navigate class="inline-flex items-center gap-1 text-sm" data-test="report-detail-link">
                                         {{ __('Detail') }}
                                         <flux:icon.chevron-right variant="micro" />
+                                    </flux:link>
+                                    <flux:link :href="route('reports.timeline', $report)" wire:navigate class="ml-3 inline-flex items-center gap-1 text-sm" data-test="timeline-link">
+                                        {{ __('Timeline') }}
                                     </flux:link>
                                 </td>
                             </tr>

@@ -12,7 +12,8 @@ use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Title('Report Details')] class extends Component {
+new #[Title('Report Details')] class extends Component
+{
     public Report $report;
 
     public function mount(Report $report): void
@@ -88,7 +89,6 @@ new #[Title('Report Details')] class extends Component {
             'size' => Number::fileSize(Storage::disk('local')->size($path), precision: 1),
         ];
     }
-
 }; ?>
 
 <section class="w-full">
@@ -179,6 +179,12 @@ new #[Title('Report Details')] class extends Component {
                     </flux:modal.trigger>
                 </div>
             @endcan
+
+            <div class="mt-6 border-t border-neutral-200 pt-4 dark:border-neutral-700">
+                <flux:button :href="route('reports.timeline', $report)" icon="clock" wire:navigate data-test="view-status-timeline">
+                    {{ __('View Status Timeline') }}
+                </flux:button>
+            </div>
         </div>
 
         <div class="rounded-xl border border-neutral-200 p-6 dark:border-neutral-700">
