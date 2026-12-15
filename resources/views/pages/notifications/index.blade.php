@@ -28,6 +28,27 @@ new #[Title('Notifications')] #[Layout('layouts.resident')] class extends Compon
     {
         return Auth::user()->reportNotifications()->whereNull('read_at')->count();
     }
+
+    public function markAsRead(int $notificationId): void
+    {
+        Auth::user()->reportNotifications()
+            ->whereKey($notificationId)
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        unset($this->notifications, $this->unreadCount);
+        $this->dispatch('notifications-read');
+    }
+
+    public function markAllAsRead(): void
+    {
+        Auth::user()->reportNotifications()
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        unset($this->notifications, $this->unreadCount);
+        $this->dispatch('notifications-read');
+    }
 };
 
 ?>
@@ -42,10 +63,20 @@ new #[Title('Notifications')] #[Layout('layouts.resident')] class extends Compon
             <flux:heading size="xl" level="1">{{ __('Notifications') }}</flux:heading>
             <flux:text class="mt-2">{{ __('Stay up to date with your clean water disruption reports.') }}</flux:text>
         </div>
-        <flux:button variant="ghost" size="sm" disabled data-test="mark-all-read">
-            <flux:icon.check variant="micro" />
+        <button
+            type="button"
+            wire:click="markAllAsRead"
+            wire:loading.attr="disabled"
+            @disabled($this->unreadCount === 0)
+            class="inline-flex items-center gap-1.5 rounded-md px-3 py-2 text-[10px] font-semibold text-white disabled:cursor-not-allowed disabled:bg-[#b9c7e8] bg-[#3563f5]"
+            data-test="mark-all-read"
+        >
+            <svg class="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="m4 12 4 4L18 6"/>
+                <path d="m10 16 2 2 8-8"/>
+            </svg>
             {{ __('Mark All as Read') }}
-        </flux:button>
+        </button>
     </div>
 
     <div class="mt-5 flex items-end justify-between gap-3">
@@ -124,7 +155,15 @@ new #[Title('Notifications')] #[Layout('layouts.resident')] class extends Compon
                                 Open Report <span aria-hidden="true">&rarr;</span>
                             </a>
                             @if ($isUnread)
-                                <span class="ml-auto font-semibold text-[#4166de]" data-test="mark-read-link">Mark as Read</span>
+                                <button
+                                    type="button"
+                                    wire:click="markAsRead({{ $notification->id }})"
+                                    wire:loading.attr="disabled"
+                                    class="ml-auto font-semibold text-[#4166de] hover:underline disabled:opacity-50"
+                                    data-test="mark-read-link"
+                                >
+                                    Mark as Read
+                                </button>
                                 <span class="font-semibold text-[#8391a6]">Unread</span>
                             @else
                                 <span class="ml-auto text-[#8391a6]">Read</span>

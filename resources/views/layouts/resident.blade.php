@@ -49,12 +49,7 @@
                             <path d="M9 17a3 3 0 0 0 6 0"/>
                         </svg>
                         Notifications
-                        @php($unreadCount = auth()->user()->reportNotifications()->whereNull('read_at')->count())
-                        @if ($unreadCount > 0)
-                            <span class="ml-auto grid min-w-5 place-items-center rounded-full bg-[#315ef2] px-1.5 py-0.5 text-[9px] font-bold text-white" data-test="sidebar-unread-count">
-                                {{ $unreadCount }}
-                            </span>
-                        @endif
+                        <livewire:pages::notifications.sidebar-count />
                     </a>
 
                     <span class="flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] text-[#aab4c8]">

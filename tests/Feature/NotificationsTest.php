@@ -84,4 +84,56 @@ class NotificationsTest extends TestCase
             ->assertOk()
             ->assertSee('No notifications yet.');
     }
+
+    public function test_resident_can_mark_one_notification_as_read(): void
+    {
+        $resident = User::factory()->create(['role' => 'resident']);
+        $other = User::factory()->create(['role' => 'resident']);
+        $report = Report::factory()->for($resident, 'resident')->create();
+        $otherReport = Report::factory()->for($other, 'resident')->create();
+        $notification = ReportNotification::factory()->create([
+            'user_id' => $resident->id,
+            'report_id' => $report->id,
+        ]);
+        $otherNotification = ReportNotification::factory()->create([
+            'user_id' => $other->id,
+            'report_id' => $otherReport->id,
+        ]);
+
+        $this->actingAs($resident);
+
+        Livewire::test('pages::notifications.index')
+            ->call('markAsRead', $notification->id)
+            ->assertSee('All notifications marked as read');
+
+        $this->assertNotNull($notification->fresh()->read_at);
+        $this->assertNull($otherNotification->fresh()->read_at);
+    }
+
+    public function test_resident_can_mark_all_notifications_as_read(): void
+    {
+        $resident = User::factory()->create(['role' => 'resident']);
+        $other = User::factory()->create(['role' => 'resident']);
+        $report = Report::factory()->for($resident, 'resident')->create();
+        $otherReport = Report::factory()->for($other, 'resident')->create();
+        $notifications = ReportNotification::factory()->count(2)->create([
+            'user_id' => $resident->id,
+            'report_id' => $report->id,
+        ]);
+        $otherNotification = ReportNotification::factory()->create([
+            'user_id' => $other->id,
+            'report_id' => $otherReport->id,
+        ]);
+
+        $this->actingAs($resident);
+
+        Livewire::test('pages::notifications.index')
+            ->call('markAllAsRead')
+            ->assertSee('All notifications marked as read');
+
+        foreach ($notifications as $notification) {
+            $this->assertNotNull($notification->fresh()->read_at);
+        }
+        $this->assertNull($otherNotification->fresh()->read_at);
+    }
 }
