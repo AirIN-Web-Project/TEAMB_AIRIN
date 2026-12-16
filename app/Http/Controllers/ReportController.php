@@ -84,11 +84,13 @@ class ReportController extends Controller
             'priority' => ['required', 'in:low,medium,high,urgent'],
         ]);
 
-        if ($report->status !== ReportStatus::Pending) {
+        if (! in_array($report->status, [ReportStatus::Pending, ReportStatus::Reopened], true)) {
             return back()->with('error', 'This report has already been reviewed.');
         }
 
-        DB::transaction(function () use ($report, $validated) {
+        $fromStatus = $report->status;
+
+        DB::transaction(function () use ($report, $validated, $fromStatus) {
             $report->update([
                 'status' => ReportStatus::Accepted,
                 'priority' => $validated['priority'],
@@ -97,7 +99,7 @@ class ReportController extends Controller
             ReportStatusHistory::create([
                 'report_id' => $report->id,
                 'changed_by' => auth()->id(),
-                'from_status' => ReportStatus::Pending,
+                'from_status' => $fromStatus,
                 'to_status' => ReportStatus::Accepted,
                 'note' => 'Report accepted with '.$validated['priority'].' priority.',
             ]);
@@ -114,11 +116,13 @@ class ReportController extends Controller
             'rejection_reason' => ['required', 'string', 'min:5', 'max:255'],
         ]);
 
-        if ($report->status !== ReportStatus::Pending) {
+        if (! in_array($report->status, [ReportStatus::Pending, ReportStatus::Reopened], true)) {
             return back()->with('error', 'This report has already been reviewed.');
         }
 
-        DB::transaction(function () use ($report, $validated) {
+        $fromStatus = $report->status;
+
+        DB::transaction(function () use ($report, $validated, $fromStatus) {
             $report->update([
                 'status' => ReportStatus::Rejected,
             ]);
@@ -126,7 +130,7 @@ class ReportController extends Controller
             ReportStatusHistory::create([
                 'report_id' => $report->id,
                 'changed_by' => auth()->id(),
-                'from_status' => ReportStatus::Pending,
+                'from_status' => $fromStatus,
                 'to_status' => ReportStatus::Rejected,
                 'note' => $validated['rejection_reason'],
             ]);

@@ -193,6 +193,13 @@ class DatabaseSeeder extends Seeder
                             ['rating' => 4, 'comment' => 'The technician arrived on time and the water flows normally again.']
                         );
                     }
+
+                    if ($report->status === ReportStatus::Reopened) {
+                        Feedback::firstOrCreate(
+                            ['report_id' => $report->id, 'is_resolved' => false],
+                            ['comment' => 'Water is still turbid after the repair.']
+                        );
+                    }
                 }
             }
         }
@@ -212,6 +219,7 @@ class DatabaseSeeder extends Seeder
             ReportStatus::InProgress => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress],
             ReportStatus::Completed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed],
             ReportStatus::Closed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed, ReportStatus::Closed],
+            ReportStatus::Reopened => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed, ReportStatus::Reopened],
         };
 
         $report->statusHistories()->firstOrCreate([
@@ -224,7 +232,7 @@ class DatabaseSeeder extends Seeder
         $from = ReportStatus::Pending;
 
         foreach ($steps as $hours => $to) {
-            $byResident = in_array($to, [ReportStatus::Closed, ReportStatus::Cancelled], true);
+            $byResident = in_array($to, [ReportStatus::Closed, ReportStatus::Reopened, ReportStatus::Cancelled], true);
 
             $report->statusHistories()->firstOrCreate([
                 'from_status' => $from,
@@ -234,6 +242,7 @@ class DatabaseSeeder extends Seeder
                 'note' => match ($to) {
                     ReportStatus::Rejected => 'The location is outside the service area.',
                     ReportStatus::Closed => 'Resident confirmed the issue is resolved.',
+                    ReportStatus::Reopened => 'Water is still turbid after the repair.',
                     default => null,
                 },
                 'created_at' => $report->created_at->addHours($hours + 1),

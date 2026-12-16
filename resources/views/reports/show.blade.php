@@ -214,6 +214,7 @@ body {
 .pending { background:#fff4dc; color:#c48724; }
 .accepted { background:#e7f8ef; color:#238951; }
 .rejected { background:#fff0f0; color:#d24747; }
+.reopened { background:#fff0f1; color:#c73f48; }
 
 .columns {
     display:grid;
@@ -853,6 +854,10 @@ body {
                                 Check the photo, location, and description.
                                 Accept with a priority or reject with a reason.
 
+                            @elseif($status === 'reopened')
+                                The resident reported that the problem is not resolved.
+                                Review the report again and accept or reject it.
+
                             @elseif($status === 'accepted')
                                 This report was accepted with
                                 {{ ucfirst($report->priority ?? 'unassigned') }} priority.
@@ -868,7 +873,7 @@ body {
 
                         </div>
 
-                        @if($status === 'pending')
+                        @if(in_array($status, ['pending', 'reopened'], true))
 
                             <div class="actions">
                                 <button

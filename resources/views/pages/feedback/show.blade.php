@@ -17,6 +17,10 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
 
     public string $comment = '';
 
+    public bool $showReopenForm = false;
+
+    public string $reopenReason = '';
+
     public function mount(Report $report): void
     {
         $this->authorize('view', $report);
@@ -77,7 +81,7 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
 
         if ($blockedStatus !== null) {
             $this->report->refresh();
-            $this->addError('feedback', $blockedStatus === ReportStatus::Closed->value
+            $this->addError('feedback', in_array($blockedStatus, [ReportStatus::Closed->value, ReportStatus::Reopened->value], true)
                 ? __('Feedback has already been given for this report.')
                 : __('Feedback can only be given after the repair is completed.'));
 
@@ -87,6 +91,76 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
         $this->report->refresh();
         $this->reset('rating', 'comment');
     }
+
+    /**
+     * Ask the officer to review the report again.
+     */
+    public function requestReopen(): void
+    {
+        $this->authorize('view', $this->report);
+
+        $validated = $this->validate([
+            'reopenReason' => ['required', 'string', 'min:10', 'max:1000'],
+        ], [
+            'reopenReason.required' => 'Reopen reason is required (at least 10 characters).',
+            'reopenReason.min' => 'Reopen reason is required (at least 10 characters).',
+            'reopenReason.max' => 'Reopen reason must not exceed 1000 characters.',
+        ]);
+
+        $reason = trim($validated['reopenReason']);
+
+        $blockedStatus = DB::transaction(function () use ($reason) {
+            $report = Report::lockForUpdate()->findOrFail($this->report->id);
+
+            if ($report->status !== ReportStatus::Completed) {
+                return $report->status instanceof ReportStatus ? $report->status->value : (string) $report->status;
+            }
+
+            Feedback::create([
+                'report_id' => $report->id,
+                'is_resolved' => false,
+                'rating' => null,
+                'comment' => $reason,
+            ]);
+
+            $report->update(['status' => ReportStatus::Reopened]);
+
+            $report->statusHistories()->create([
+                'changed_by' => Auth::id(),
+                'from_status' => ReportStatus::Completed,
+                'to_status' => ReportStatus::Reopened,
+                'note' => $reason,
+            ]);
+
+            return null;
+        });
+
+        if ($blockedStatus !== null) {
+            $this->report->refresh();
+            $this->addError('feedback', $blockedStatus === ReportStatus::Closed->value
+                ? __('This report is already closed and cannot be reopened.')
+                : __('Only a completed report can be reopened.'));
+
+            return;
+        }
+
+        $this->report->refresh();
+        $this->showReopenForm = false;
+        $this->reset('reopenReason');
+    }
+
+    public function openReopenForm(): void
+    {
+        $this->resetValidation('reopenReason');
+        $this->showReopenForm = true;
+    }
+
+    public function closeReopenForm(): void
+    {
+        $this->resetValidation('reopenReason');
+        $this->reset('reopenReason');
+        $this->showReopenForm = false;
+    }
 }; ?>
 
 @php
@@ -94,17 +168,18 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
     $statusLabel = match ($statusValue) {
         'completed' => __('Completed'),
         'closed' => __('Closed'),
+        'reopened' => __('Reopened'),
         default => ReportStatus::tryFrom($statusValue)?->label() ?? ucfirst($statusValue),
     };
     $statusClasses = match ($statusValue) {
         'completed', 'closed' => 'bg-[#e9f9f0] text-[#1c8a4d]',
-        'pending' => 'bg-[#fff4dc] text-[#c48724]',
+        'reopened', 'pending' => 'bg-[#fff4dc] text-[#c48724]',
         'rejected' => 'bg-[#fff0f1] text-[#c73f48]',
         default => 'bg-[#eef2ff] text-[#4166de]',
     };
     $dotClasses = match ($statusValue) {
         'completed', 'closed' => 'bg-[#1c8a4d]',
-        'pending' => 'bg-[#c48724]',
+        'reopened', 'pending' => 'bg-[#c48724]',
         'rejected' => 'bg-[#c73f48]',
         default => 'bg-[#4166de]',
     };
@@ -133,6 +208,10 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
     @if ($statusValue === 'closed')
         <div class="mb-4 rounded-[8px] border border-[#bfe6cc] bg-[#eefaf2] px-4 py-3 text-[11px] font-medium text-[#1c8a4d]" role="status" data-test="feedback-submitted-banner">
             {{ __('Thank you! Your feedback has been submitted.') }}
+        </div>
+    @elseif ($statusValue === 'reopened')
+        <div class="mb-4 rounded-[8px] border border-[#f3dfae] bg-[#fff8e6] px-4 py-3 text-[11px] font-medium text-[#8a6414]" role="status" data-test="reopen-sent-banner">
+            {{ __('Reopen request sent. Report status changed to Reopened and is awaiting officer review.') }}
         </div>
     @endif
 
@@ -203,11 +282,24 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
                 {{ __('Submit Feedback') }}
             </button>
         </form>
-    @elseif ($statusValue === 'closed')
-        <div class="mt-4 rounded-[10px] border border-[#e8edf5] bg-white p-5 shadow-[0_1px_3px_rgba(17,24,43,0.04)]" data-test="submitted-feedback">
-            <p class="text-[10px] font-semibold text-[#344057]">{{ __('Your rating') }}</p>
 
-            @if ($latestFeedback?->rating)
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-[#f4c7cc] bg-white px-5 py-4" data-test="reopen-card">
+            <div>
+                <p class="text-[11px] font-semibold text-[#28354a]">{{ __('Problem not resolved?') }}</p>
+                <p class="mt-0.5 text-[10px] text-[#8791a4]">{{ __('Request to reopen this report with a reason.') }}</p>
+            </div>
+
+            <button type="button" wire:click="openReopenForm" class="rounded-[7px] border border-[#e58a93] bg-white px-4 py-2.5 text-[11px] font-semibold text-[#d24747] transition hover:bg-[#fff5f5]" data-test="open-reopen-form">
+                {{ __('Request Reopen') }}
+            </button>
+        </div>
+    @elseif (in_array($statusValue, ['closed', 'reopened'], true))
+        <div class="mt-4 rounded-[10px] border border-[#e8edf5] bg-white p-5 shadow-[0_1px_3px_rgba(17,24,43,0.04)]" data-test="submitted-feedback">
+            <p class="text-[10px] font-semibold text-[#344057]">
+                {{ $statusValue === 'closed' ? __('Your rating') : __('Reopen reason') }}
+            </p>
+
+            @if ($statusValue === 'closed' && $latestFeedback?->rating)
                 <div class="mt-2 flex items-center gap-0.5 text-[18px] leading-none">
                     @for ($star = 1; $star <= 5; $star++)
                         <span class="{{ $star <= $latestFeedback->rating ? 'text-[#f0b429]' : 'text-[#dfe5ef]' }}">★</span>
@@ -227,6 +319,48 @@ new #[Title('Feedback')] #[Layout('layouts.resident')] class extends Component {
     @else
         <div class="mt-4 rounded-[10px] border border-[#e8edf5] bg-white p-5 text-[11px] text-[#536077]" data-test="feedback-unavailable">
             {{ __('Feedback can be given after the technician completes the repair.') }}
+        </div>
+    @endif
+
+    @if ($showReopenForm && $statusValue === 'completed')
+        <div class="fixed inset-0 z-50 flex items-center justify-center bg-[#11182b]/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reopen-title" data-test="reopen-modal">
+            <div class="w-full max-w-[420px] rounded-[10px] bg-white p-5 shadow-xl">
+                <h2 id="reopen-title" class="text-[15px] font-bold text-[#192438]">{{ __('Reopen this report?') }}</h2>
+                <p class="mt-1 text-[11px] text-[#8791a4]">
+                    {{ __('An officer will review report :ticket again.', ['ticket' => $report->ticket_number]) }}
+                </p>
+
+                <form wire:submit="requestReopen" novalidate class="mt-4">
+                    <label for="reopenReason" class="mb-1.5 block text-[10px] font-semibold text-[#344057]">{{ __('Reopen Reason') }}</label>
+
+                    <textarea
+                        id="reopenReason"
+                        name="reopenReason"
+                        wire:model="reopenReason"
+                        rows="3"
+                        maxlength="1000"
+                        placeholder="{{ __('Describe the problem that still occurs') }}"
+                        @class([
+                            'w-full resize-y rounded-[7px] border bg-white px-2.5 py-2.5 text-[11px] text-[#28354a] outline-none transition placeholder:text-[#a7b0bf] focus:ring-2',
+                            'border-[#e28b8b] focus:border-[#d9535c] focus:ring-[#ffe1e1]' => $errors->has('reopenReason'),
+                            'border-[#dfe5ef] focus:border-[#3563f5] focus:ring-[#dfe9ff]' => ! $errors->has('reopenReason'),
+                        ])
+                    ></textarea>
+
+                    @error('reopenReason')
+                        <p class="mt-1.5 text-[10px] text-[#d24747]">{{ $message }}</p>
+                    @enderror
+
+                    <div class="mt-4 flex justify-end gap-2.5">
+                        <button type="button" wire:click="closeReopenForm" class="rounded-[7px] border border-[#dfe5ef] bg-white px-4 py-2.5 text-[11px] font-semibold text-[#536077] transition hover:bg-[#f7f9fc]">
+                            {{ __('Cancel') }}
+                        </button>
+                        <button type="submit" class="rounded-[7px] bg-[#d94e58] px-4 py-2.5 text-[11px] font-semibold text-white transition hover:bg-[#c5434d]" data-test="submit-reopen">
+                            {{ __('Request Reopen') }}
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
     @endif
 </div>

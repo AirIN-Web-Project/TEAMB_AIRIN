@@ -188,12 +188,12 @@
                             <!-- Report Title & Ticket Info -->
                             <td class="py-4 pl-6 pr-4 align-middle">
                                 <div class="font-bold text-slate-900 group-hover:text-blue-600 transition leading-snug">
-                                    {{ $report->title }}
+                                    {{ $report->title ?: \Illuminate\Support\Str::limit($report->description, 60) }}
                                 </div>
                                 <div class="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
                                     <span class="font-mono text-slate-500 font-medium">{{ $report->ticket_number }}</span>
                                     <span>·</span>
-                                    <span>{{ $report->reporter_name }}</span>
+                                    <span>{{ $report->reporter_name ?: ($report->resident?->name ?? 'Resident') }}</span>
                                 </div>
                             </td>
 
@@ -219,10 +219,21 @@
 
                             <!-- Status Badge -->
                             <td class="py-4 px-4 align-middle whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                    {{ $report->status }}
-                                </span>
+                                @php
+                                    $statusValue = $report->status instanceof \App\Enums\ReportStatus ? $report->status->value : $report->status;
+                                    $statusLabel = $report->status instanceof \App\Enums\ReportStatus ? $report->status->label() : ucfirst((string) $report->status);
+                                @endphp
+                                @if ($statusValue === \App\Enums\ReportStatus::Reopened->value)
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20" data-test="status-reopened">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                                        {{ $statusLabel }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                        {{ $statusLabel }}
+                                    </span>
+                                @endif
                             </td>
 
                             <!-- Action -->

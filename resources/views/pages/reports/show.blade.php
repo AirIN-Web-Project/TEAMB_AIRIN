@@ -182,7 +182,7 @@ new #[Title('Report Details')] class extends Component {
                 </div>
             @endcan
 
-            @if (in_array($report->status, [ReportStatus::Completed, ReportStatus::Closed], true))
+            @if (in_array($report->status, [ReportStatus::Completed, ReportStatus::Closed, ReportStatus::Reopened], true))
                 <div class="mt-6 flex flex-wrap gap-2">
                     <flux:button variant="primary" icon="star" :href="route('resident.feedback.show', $report)" wire:navigate data-test="feedback-link">
                         {{ $report->status === ReportStatus::Completed ? __('Give Feedback') : __('View Feedback') }}

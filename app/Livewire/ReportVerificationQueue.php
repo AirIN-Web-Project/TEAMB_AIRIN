@@ -2,6 +2,7 @@
 
 namespace App\Livewire;
 
+use App\Enums\ReportStatus;
 use App\Models\IssueCategory;
 use App\Models\Region;
 use App\Models\Report;
@@ -85,9 +86,9 @@ class ReportVerificationQueue extends Component
         $regions = Region::orderBy('name')->get();
         $categories = IssueCategory::where('is_active', true)->orderBy('name')->get();
 
-        // Query reports matching PBI 21
-        $query = Report::with(['region', 'category'])
-            ->where('status', 'New');
+        // Query reports matching PBI 21, plus reopened reports from resident feedback
+        $query = Report::with(['region', 'category', 'resident'])
+            ->whereIn('status', $this->queueStatuses());
 
         if ($this->appliedRegion !== 'all' && ! empty($this->appliedRegion)) {
             $query->where('region_id', $this->appliedRegion);
@@ -113,7 +114,7 @@ class ReportVerificationQueue extends Component
         // Stats calculation
         $pendingRegionId = ($this->appliedRegion !== 'all') ? $this->appliedRegion : ($regions->firstWhere('name', 'Kebayoran Baru')->id ?? null);
 
-        $pendingVerificationCount = Report::where('status', 'New')
+        $pendingVerificationCount = Report::whereIn('status', $this->queueStatuses())
             ->when($pendingRegionId, fn ($q) => $q->where('region_id', $pendingRegionId))
             ->count();
 
@@ -138,5 +139,15 @@ class ReportVerificationQueue extends Component
             'referenceDate' => $referenceDate,
             'activeRegion' => $activeRegion,
         ])->layout('layouts.airin', ['title' => 'Verify Reports']);
+    }
+
+    /**
+     * Statuses that wait in the officer verification queue.
+     *
+     * @return array<int, string>
+     */
+    protected function queueStatuses(): array
+    {
+        return ['New', ReportStatus::Pending->value, ReportStatus::Reopened->value];
     }
 }

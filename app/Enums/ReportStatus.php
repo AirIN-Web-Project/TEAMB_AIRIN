@@ -11,6 +11,7 @@ enum ReportStatus: string
     case InProgress = 'in_progress';
     case Completed = 'completed';
     case Closed = 'closed';
+    case Reopened = 'reopened';
     case Cancelled = 'cancelled';
 
     /**
@@ -26,6 +27,7 @@ enum ReportStatus: string
             self::InProgress => __('In Progress'),
             self::Completed => __('Repair Completed'),
             self::Closed => __('Closed'),
+            self::Reopened => __('Reopened'),
             self::Cancelled => __('Cancelled'),
         };
     }
@@ -43,6 +45,7 @@ enum ReportStatus: string
             self::InProgress => __('Repair in progress'),
             self::Completed => __('Repair completed'),
             self::Closed => __('Report closed'),
+            self::Reopened => __('Report reopened'),
             self::Cancelled => __('Report cancelled'),
         };
     }
@@ -60,6 +63,7 @@ enum ReportStatus: string
             self::InProgress => 'sky',
             self::Completed => 'green',
             self::Closed => 'emerald',
+            self::Reopened => 'rose',
             self::Cancelled => 'zinc',
         };
     }

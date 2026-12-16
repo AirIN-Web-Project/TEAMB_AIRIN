@@ -13,7 +13,7 @@ class ReportVerificationDetails extends Component
 
     public function mount(Report $report): void
     {
-        $this->report = $report->load(['region', 'category', 'verifiedBy']);
+        $this->report = $report->load(['region', 'category', 'verifiedBy', 'resident']);
     }
 
     public function openPhotoModal(): void

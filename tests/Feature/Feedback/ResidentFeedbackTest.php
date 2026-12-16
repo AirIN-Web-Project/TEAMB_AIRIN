@@ -3,6 +3,7 @@
 namespace Tests\Feature\Feedback;
 
 use App\Enums\ReportStatus;
+use App\Livewire\ReportVerificationQueue;
 use App\Models\Feedback;
 use App\Models\IssueCategory;
 use App\Models\Region;
@@ -131,6 +132,8 @@ class ResidentFeedbackTest extends TestCase
             ->assertSee('Completed')
             ->assertSee('Service Rating')
             ->assertSee('Submit Feedback')
+            ->assertSee('Problem not resolved?')
+            ->assertSee('Request Reopen')
             ->assertSee(route('reports.show', $report), escape: false);
     }
 
@@ -261,5 +264,169 @@ class ResidentFeedbackTest extends TestCase
             ->assertSee('Feedback has already been given for this report.');
 
         $this->assertDatabaseCount('feedback', 0);
+    }
+
+    public function test_resident_can_request_reopen_with_reason(): void
+    {
+        $report = $this->makeReport($this->resident);
+
+        $this->actingAs($this->resident);
+
+        Livewire::test('pages::feedback.show', ['report' => $report])
+            ->call('openReopenForm')
+            ->assertSet('showReopenForm', true)
+            ->assertSee('Reopen this report?')
+            ->assertSee('An officer will review report AIR-261016-001 again.')
+            ->set('reopenReason', 'Water is still turbid after the repair.')
+            ->call('requestReopen')
+            ->assertHasNoErrors()
+            ->assertSee('Reopen request sent. Report status changed to Reopened and is awaiting officer review.')
+            ->assertSee('Water is still turbid after the repair.');
+
+        $this->assertDatabaseHas('feedback', [
+            'report_id' => $report->id,
+            'is_resolved' => 0,
+            'rating' => null,
+            'comment' => 'Water is still turbid after the repair.',
+        ]);
+
+        $this->assertSame(ReportStatus::Reopened, $report->fresh()->status);
+
+        $this->assertDatabaseHas('report_status_histories', [
+            'report_id' => $report->id,
+            'changed_by' => $this->resident->id,
+            'from_status' => 'completed',
+            'to_status' => 'reopened',
+            'note' => 'Water is still turbid after the repair.',
+        ]);
+    }
+
+    public function test_reopen_reason_is_required_and_at_least_ten_characters(): void
+    {
+        $report = $this->makeReport($this->resident);
+
+        $this->actingAs($this->resident);
+
+        $page = Livewire::test('pages::feedback.show', ['report' => $report])
+            ->call('openReopenForm')
+            ->call('requestReopen')
+            ->assertHasErrors(['reopenReason' => 'required'])
+            ->assertSee('Reopen reason is required (at least 10 characters).');
+
+        $page->set('reopenReason', 'Too short')
+            ->call('requestReopen')
+            ->assertHasErrors(['reopenReason' => 'min'])
+            ->assertSee('Reopen reason is required (at least 10 characters).');
+
+        $this->assertDatabaseCount('feedback', 0);
+        $this->assertSame(ReportStatus::Completed, $report->fresh()->status);
+    }
+
+    public function test_resident_can_cancel_the_reopen_form(): void
+    {
+        $report = $this->makeReport($this->resident);
+
+        $this->actingAs($this->resident);
+
+        Livewire::test('pages::feedback.show', ['report' => $report])
+            ->call('openReopenForm')
+            ->set('reopenReason', 'Water is still turbid.')
+            ->call('closeReopenForm')
+            ->assertSet('showReopenForm', false)
+            ->assertSet('reopenReason', '')
+            ->assertDontSee('Reopen this report?');
+
+        $this->assertDatabaseCount('feedback', 0);
+        $this->assertSame(ReportStatus::Completed, $report->fresh()->status);
+    }
+
+    public function test_closed_report_cannot_be_reopened(): void
+    {
+        $report = $this->makeReport($this->resident, ['status' => ReportStatus::Closed]);
+
+        $this->actingAs($this->resident);
+
+        Livewire::test('pages::feedback.show', ['report' => $report])
+            ->set('reopenReason', 'Water is still turbid after the repair.')
+            ->call('requestReopen')
+            ->assertHasErrors('feedback')
+            ->assertSee('This report is already closed and cannot be reopened.');
+
+        $this->assertDatabaseCount('feedback', 0);
+        $this->assertSame(ReportStatus::Closed, $report->fresh()->status);
+    }
+
+    public function test_resident_can_give_feedback_again_after_a_reopened_report_is_completed(): void
+    {
+        $report = $this->makeReport($this->resident);
+
+        $this->actingAs($this->resident);
+
+        Livewire::test('pages::feedback.show', ['report' => $report])
+            ->set('reopenReason', 'Water is still turbid after the repair.')
+            ->call('requestReopen')
+            ->assertHasNoErrors();
+
+        $report->refresh();
+        $report->update(['status' => ReportStatus::Completed]);
+        $report->statusHistories()->create([
+            'changed_by' => $this->officer->id,
+            'from_status' => ReportStatus::Reopened,
+            'to_status' => ReportStatus::Completed,
+            'note' => 'Repair checked again.',
+        ]);
+
+        Livewire::test('pages::feedback.show', ['report' => $report->fresh()])
+            ->set('rating', 5)
+            ->set('comment', 'Water is clear now.')
+            ->call('submitFeedback')
+            ->assertHasNoErrors();
+
+        $this->assertDatabaseCount('feedback', 2);
+
+        $this->assertDatabaseHas('feedback', [
+            'report_id' => $report->id,
+            'is_resolved' => 1,
+            'rating' => 5,
+            'comment' => 'Water is clear now.',
+        ]);
+
+        $this->assertSame(ReportStatus::Closed, $report->fresh()->status);
+    }
+
+    public function test_reopened_report_returns_to_the_officer_verification_queue(): void
+    {
+        $report = $this->makeReport($this->resident, ['ticket_number' => 'AIR-261016-009']);
+
+        $this->actingAs($this->resident);
+
+        Livewire::test('pages::feedback.show', ['report' => $report])
+            ->set('reopenReason', 'Water is still turbid after the repair.')
+            ->call('requestReopen')
+            ->assertHasNoErrors();
+
+        $this->actingAs($this->officer);
+
+        Livewire::test(ReportVerificationQueue::class)
+            ->set('appliedRegion', 'all')
+            ->assertSee('AIR-261016-009')
+            ->assertSee('Reopened');
+
+        $this->get(route('reports.verification.details', $report))
+            ->assertOk()
+            ->assertSee('AIR-261016-009')
+            ->assertSee('Status: Reopened');
+
+        $this->post(route('officer.reports.accept', $report), ['priority' => 'high'])
+            ->assertRedirect(route('officer.reports.show', $report));
+
+        $this->assertSame(ReportStatus::Accepted, $report->fresh()->status);
+
+        $this->assertDatabaseHas('report_status_histories', [
+            'report_id' => $report->id,
+            'changed_by' => $this->officer->id,
+            'from_status' => 'reopened',
+            'to_status' => 'accepted',
+        ]);
     }
 }
