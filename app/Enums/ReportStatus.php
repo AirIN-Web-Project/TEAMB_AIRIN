@@ -9,6 +9,7 @@ enum ReportStatus: string
     case Rejected = 'rejected';
     case Assigned = 'assigned';
     case InProgress = 'in_progress';
+    case Postponed = 'postponed';
     case Completed = 'completed';
     case Closed = 'closed';
     case Cancelled = 'cancelled';
@@ -24,6 +25,7 @@ enum ReportStatus: string
             self::Rejected => __('Rejected'),
             self::Assigned => __('Assigned'),
             self::InProgress => __('In Progress'),
+            self::Postponed => __('Postponed'),
             self::Completed => __('Repair Completed'),
             self::Closed => __('Closed'),
             self::Cancelled => __('Cancelled'),
@@ -41,6 +43,7 @@ enum ReportStatus: string
             self::Rejected => __('Rejected by officer'),
             self::Assigned => __('Assigned to technician'),
             self::InProgress => __('Repair in progress'),
+            self::Postponed => __('Repair postponed'),
             self::Completed => __('Repair completed'),
             self::Closed => __('Report closed'),
             self::Cancelled => __('Report cancelled'),
@@ -58,6 +61,7 @@ enum ReportStatus: string
             self::Rejected => 'red',
             self::Assigned => 'purple',
             self::InProgress => 'sky',
+            self::Postponed => 'orange',
             self::Completed => 'green',
             self::Closed => 'emerald',
             self::Cancelled => 'zinc',

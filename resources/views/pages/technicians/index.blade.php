@@ -12,7 +12,11 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Layout('layouts.admin', ['pageTitle' => 'Manage Technicians', 'topTitle' => 'Manage Technicians', 'breadcrumb' => 'Maintain your regional repair teams.', 'headerActionLabel' => 'Add Technician', 'headerActionUrl' => '/technicians/create'])] #[Title('Manage Technicians')] class extends Component
+if (! defined('MANAGE_TECHNICIANS_TITLE')) {
+    define('MANAGE_TECHNICIANS_TITLE', 'Manage Technicians');
+}
+
+new #[Layout('layouts.admin', ['pageTitle' => MANAGE_TECHNICIANS_TITLE, 'topTitle' => MANAGE_TECHNICIANS_TITLE, 'breadcrumb' => 'Maintain your regional repair teams.', 'headerActionLabel' => 'Add Technician', 'headerActionUrl' => '/technicians/create'])] #[Title(MANAGE_TECHNICIANS_TITLE)] class extends Component
 {
     use WithPagination;
 
