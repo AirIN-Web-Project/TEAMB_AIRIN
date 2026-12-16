@@ -50,6 +50,10 @@ Route::middleware(['auth', 'role:resident'])->group(function () {
     Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
     Route::livewire('reports/{report}/edit', 'pages::reports.edit')->name('reports.edit');
     Route::get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');
+
+    // Resident feedback and reopen requests (PBI-38, PBI-39)
+    Route::livewire('feedback', 'pages::feedback.index')->name('resident.feedback.index');
+    Route::livewire('feedback/{report}', 'pages::feedback.show')->name('resident.feedback.show');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])

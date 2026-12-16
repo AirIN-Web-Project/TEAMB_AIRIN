@@ -113,6 +113,8 @@ new #[Title('Report Details')] class extends Component {
         <flux:callout class="mt-6" color="blue" icon="information-circle" :heading="__('You can still edit or cancel this report')" :text="__('You can edit or cancel this report only before an officer verifies it.')" />
     @elseif ($report->status === ReportStatus::Cancelled)
         <flux:callout class="mt-6" color="zinc" icon="x-circle" :heading="__('This report has been cancelled')" :text="__('A cancelled report is not verified or handled by the officer.')" />
+    @elseif ($report->status === ReportStatus::Completed)
+        <flux:callout class="mt-6" color="green" icon="check-circle" :heading="__('Repair completed')" :text="__('Confirm whether the issue is resolved and give your feedback.')" />
     @else
         <flux:callout class="mt-6" color="blue" icon="lock-closed" :heading="__('Report verified')" :text="__('Edit Report and Cancel Report are no longer available after verification. You can continue to monitor progress.')" />
     @endif
@@ -179,6 +181,14 @@ new #[Title('Report Details')] class extends Component {
                     </flux:modal.trigger>
                 </div>
             @endcan
+
+            @if (in_array($report->status, [ReportStatus::Completed, ReportStatus::Closed], true))
+                <div class="mt-6 flex flex-wrap gap-2">
+                    <flux:button variant="primary" icon="star" :href="route('resident.feedback.show', $report)" wire:navigate data-test="feedback-link">
+                        {{ $report->status === ReportStatus::Completed ? __('Give Feedback') : __('View Feedback') }}
+                    </flux:button>
+                </div>
+            @endif
         </div>
 
         <div class="rounded-xl border border-neutral-200 p-6 dark:border-neutral-700">

@@ -24,21 +24,26 @@
                 </div>
 
                 <nav class="flex-1 space-y-1 px-3">
-                    <a href="{{ route('reports.create') }}" class="flex items-center gap-2.5 rounded-md bg-[#315ef2] px-2.5 py-2.5 text-[12px] font-semibold text-white">
+                    <a href="{{ route('reports.create') }}" class="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] transition {{ request()->routeIs('reports.create') ? 'bg-[#315ef2] font-semibold text-white' : 'text-[#aab4c8] hover:bg-white/[0.06] hover:text-white' }}">
                         <svg class="size-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/>
                             <path d="M12 8v8M8 12h8"/>
                         </svg>
                         Create Report
-                        <span class="ml-auto size-1.5 rounded-full bg-white/70"></span>
+                        @if (request()->routeIs('reports.create'))
+                            <span class="ml-auto size-1.5 rounded-full bg-white/70"></span>
+                        @endif
                     </a>
 
-                    <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] text-[#aab4c8] transition hover:bg-white/[0.06] hover:text-white">
+                    <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] transition {{ request()->routeIs('reports.index', 'reports.show', 'reports.edit') ? 'bg-[#315ef2] font-semibold text-white' : 'text-[#aab4c8] hover:bg-white/[0.06] hover:text-white' }}">
                         <svg class="size-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M8 4h8a2 2 0 0 1 2 2v14l-3-2-3 2-3-2-3 2V6a2 2 0 0 1 2-2Z"/>
                             <path d="M9 8h6M9 12h5"/>
                         </svg>
                         Report History
+                        @if (request()->routeIs('reports.index', 'reports.show', 'reports.edit'))
+                            <span class="ml-auto size-1.5 rounded-full bg-white/70"></span>
+                        @endif
                     </a>
 
                     <span class="flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] text-[#aab4c8]">
@@ -49,12 +54,15 @@
                         Notifications
                     </span>
 
-                    <span class="flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] text-[#aab4c8]">
+                    <a href="{{ route('resident.feedback.index') }}" class="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] transition {{ request()->routeIs('resident.feedback.*') ? 'bg-[#315ef2] font-semibold text-white' : 'text-[#aab4c8] hover:bg-white/[0.06] hover:text-white' }}">
                         <svg class="size-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z"/>
                         </svg>
                         Feedback
-                    </span>
+                        @if (request()->routeIs('resident.feedback.*'))
+                            <span class="ml-auto size-1.5 rounded-full bg-white/70"></span>
+                        @endif
+                    </a>
                 </nav>
 
                 <div class="flex items-center gap-2.5 border-t border-white/10 px-5 py-4">
