@@ -32,6 +32,13 @@ class Report extends Model
         'verified_by',
         'verified_at',
         'rejection_reason',
+        'technician_id',
+        'repair_notes',
+        'repair_photo_path',
+        'repair_photo_name',
+        'completed_at',
+        'postpone_reason',
+        'postponed_at',
     ];
 
     /**
@@ -43,6 +50,8 @@ class Report extends Model
     {
         return [
             'verified_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'postponed_at' => 'datetime',
         ];
     }
 
@@ -91,6 +100,16 @@ class Report extends Model
     }
 
     /**
+     * Get the technician the repair task is assigned to.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function technician(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'technician_id');
+    }
+
+    /**
      * Get the status changes shown on the report's progress timeline.
      *
      * @return HasMany<ReportStatusHistory, $this>
@@ -108,5 +127,25 @@ class Report extends Model
         $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
 
         return $status === ReportStatus::Pending->value || $status === 'New';
+    }
+
+    /**
+     * Determine whether the repair is currently being handled by the technician.
+     */
+    public function isInProgress(): bool
+    {
+        $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
+
+        return $status === ReportStatus::InProgress->value;
+    }
+
+    /**
+     * Determine whether the technician has finished the repair.
+     */
+    public function isCompleted(): bool
+    {
+        $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
+
+        return in_array($status, [ReportStatus::Completed->value, ReportStatus::Closed->value], true);
     }
 }

@@ -202,6 +202,7 @@ class DatabaseSeeder extends Seeder
             ReportStatus::Accepted, ReportStatus::Rejected, ReportStatus::Cancelled => [$report->status],
             ReportStatus::Assigned => [ReportStatus::Accepted, ReportStatus::Assigned],
             ReportStatus::InProgress => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress],
+            ReportStatus::Postponed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Postponed],
             ReportStatus::Completed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed],
             ReportStatus::Closed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed, ReportStatus::Closed],
         };
