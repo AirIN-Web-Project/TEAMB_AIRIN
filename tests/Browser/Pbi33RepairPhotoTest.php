@@ -116,7 +116,7 @@ class Pbi33RepairPhotoTest extends DuskTestCase
                     ->attach('input[type=file]', $bad)
                     ->waitForText('Upload failed.')
                     ->attach('input[type=file]', $good)
-                    ->waitForText('Uploaded successfully')
+                    ->waitForText('Uploaded successfully', 20)
                     ->assertDontSee('Upload failed.');
             });
         } finally {

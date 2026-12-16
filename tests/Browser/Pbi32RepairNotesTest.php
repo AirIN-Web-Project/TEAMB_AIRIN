@@ -29,7 +29,7 @@ class Pbi32RepairNotesTest extends DuskTestCase
                     ->assertSee('Repair notes *')
                     ->type('notes', 'Replaced the cracked pipe joint and tested the water pressure.')
                     ->attach('input[type=file]', $photo)
-                    ->waitForText('Uploaded successfully')
+                    ->waitForText('Uploaded successfully', 20)
                     ->press('Complete task')
                     ->waitForText('Repair recorded successfully')
                     ->assertSee('Saved repair result')

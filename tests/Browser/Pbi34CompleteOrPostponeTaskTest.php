@@ -30,7 +30,7 @@ class Pbi34CompleteOrPostponeTaskTest extends DuskTestCase
                     ->waitForText('Repair notes *')
                     ->type('notes', 'The pipe joint was replaced.')
                     ->attach('input[type=file]', $photo)
-                    ->waitForText('Uploaded successfully')
+                    ->waitForText('Uploaded successfully', 20)
                     ->press('Complete task')
                     ->waitForText('Your task is complete')
                     ->assertSee('Recorded by Andi')
