@@ -10,6 +10,7 @@ use App\Livewire\ReportVerificationDetails;
 use App\Livewire\ReportVerificationQueue;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TechnicianTaskController;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
 
@@ -113,4 +114,16 @@ Route::middleware(['auth', 'role:officer'])
 
         Route::post('/reports/{report}/reject', [ReportController::class, 'reject'])
             ->name('reports.reject');
+    });
+
+// Technician: View Assigned Tasks & Details (PBI-29 & PBI-30)
+Route::middleware(['auth', 'role:technician'])
+    ->prefix('technician')
+    ->name('technician.')
+    ->group(function () {
+        Route::get('/tasks', [TechnicianTaskController::class, 'index'])
+            ->name('tasks.index');
+
+        Route::get('/tasks/{task}', [TechnicianTaskController::class, 'show'])
+            ->name('tasks.show');
     });

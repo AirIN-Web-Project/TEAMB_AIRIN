@@ -9,18 +9,32 @@ return new class extends Migration
 {
     public function up(): void
     {
+        // fixing
+        if (Schema::hasColumn('users', 'role') && Schema::hasColumn('regions', 'code')) {
+            return;
+        }
+
+        if (!Schema::hasTable('regions')) {
         Schema::create('regions', function (Blueprint $table) {
             $table->id();
             $table->string('name')->unique();
             $table->timestamps();
         });
+        }
 
         $now = now();
-        DB::table('regions')->insert([
-            ['name' => 'North Region', 'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'Central Region', 'created_at' => $now, 'updated_at' => $now],
-            ['name' => 'South Region', 'created_at' => $now, 'updated_at' => $now],
-        ]);
+        if (!Schema::hasColumn('regions', 'code')) {
+            DB::table('regions')->insert([
+                ['name' => 'North Region', 'created_at' => $now, 'updated_at' => $now],
+                ['name' => 'Central Region', 'created_at' => $now, 'updated_at' => $now],
+                ['name' => 'South Region', 'created_at' => $now, 'updated_at' => $now],
+            ]);
+        }
+        // DB::table('regions')->insert([
+        //     ['name' => 'North Region', 'created_at' => $now, 'updated_at' => $now],
+        //     ['name' => 'Central Region', 'created_at' => $now, 'updated_at' => $now],
+        //     ['name' => 'South Region', 'created_at' => $now, 'updated_at' => $now],
+        // ]);
 
         foreach (DB::table('technicians')->distinct()->pluck('region_id') as $regionId) {
             if (! DB::table('regions')->where('id', $regionId)->exists()) {
