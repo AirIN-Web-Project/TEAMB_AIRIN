@@ -17,9 +17,10 @@ class ReportController extends Controller
     public function index(Request $request): View
     {
         $query = Report::with(['resident', 'region', 'category'])
+            ->where('region_id', auth()->user()->region_id ?? 0)
             ->latest('created_at');
 
-        if ($request->filled('region_id')) {
+        if ($request->filled('region_id') && (int) $request->input('region_id') === (int) auth()->user()->region_id) {
             $query->where('region_id', $request->input('region_id'));
         }
 
@@ -41,16 +42,17 @@ class ReportController extends Controller
 
         $reports = $query->paginate(8)->withQueryString();
 
-        $pendingCount = Report::where(
-            'status',
-            ReportStatus::Pending->value
-        )->count();
+        $pendingCount = Report::whereIn('status', [ReportStatus::Pending->value, 'New'])
+            ->where('region_id', auth()->user()->region_id ?? 0)
+            ->count();
 
-        $todayCount = Report::whereDate('created_at', today())->count();
+        $todayCount = Report::whereDate('created_at', today())
+            ->where('region_id', auth()->user()->region_id ?? 0)
+            ->count();
 
-        $totalCount = Report::count();
+        $totalCount = Report::where('region_id', auth()->user()->region_id ?? 0)->count();
 
-        $regions = Region::orderBy('name')->get(['id', 'name']);
+        $regions = Region::whereKey(auth()->user()->region_id)->get(['id', 'name']);
 
         $categories = IssueCategory::where('is_active', true)
             ->orderBy('name')
@@ -68,6 +70,7 @@ class ReportController extends Controller
 
     public function show(Report $report): View
     {
+        $this->ensureOfficerOwnsReport($report);
         $report->load([
             'resident',
             'region',
@@ -80,11 +83,13 @@ class ReportController extends Controller
 
     public function accept(Request $request, Report $report): RedirectResponse
     {
+        $this->ensureOfficerOwnsReport($report);
+
         $validated = $request->validate([
             'priority' => ['required', 'in:low,medium,high,urgent'],
         ]);
 
-        if ($report->status !== ReportStatus::Pending) {
+        if (! $report->isAwaitingVerification()) {
             return back()->with('error', 'This report has already been reviewed.');
         }
 
@@ -92,6 +97,8 @@ class ReportController extends Controller
             $report->update([
                 'status' => ReportStatus::Accepted,
                 'priority' => $validated['priority'],
+                'verified_by' => auth()->id(),
+                'verified_at' => now(),
             ]);
 
             ReportStatusHistory::create([
@@ -110,17 +117,22 @@ class ReportController extends Controller
 
     public function reject(Request $request, Report $report): RedirectResponse
     {
+        $this->ensureOfficerOwnsReport($report);
+
         $validated = $request->validate([
             'rejection_reason' => ['required', 'string', 'min:5', 'max:255'],
         ]);
 
-        if ($report->status !== ReportStatus::Pending) {
+        if (! $report->isAwaitingVerification()) {
             return back()->with('error', 'This report has already been reviewed.');
         }
 
         DB::transaction(function () use ($report, $validated) {
             $report->update([
                 'status' => ReportStatus::Rejected,
+                'rejection_reason' => $validated['rejection_reason'],
+                'verified_by' => auth()->id(),
+                'verified_at' => now(),
             ]);
 
             ReportStatusHistory::create([
@@ -135,5 +147,12 @@ class ReportController extends Controller
         return redirect()
             ->route('officer.reports.show', $report)
             ->with('success', 'Report rejected successfully.');
+    }
+
+    private function ensureOfficerOwnsReport(Report $report): void
+    {
+        $officer = auth()->user();
+        abort_unless($officer && $officer->role === 'officer' && $officer->is_active, 403);
+        abort_unless($officer->region_id && (int) $report->region_id === (int) $officer->region_id, 404);
     }
 }

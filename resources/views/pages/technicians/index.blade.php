@@ -12,7 +12,7 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 use Livewire\WithPagination;
 
-new #[Layout('layouts.admin', ['pageTitle' => 'Manage Technicians', 'topTitle' => 'Manage Technicians', 'breadcrumb' => 'Maintain your regional repair teams.', 'headerActionLabel' => 'Add Technician', 'headerActionUrl' => '/technicians/create'])] #[Title('Manage Technicians')] class extends Component
+new #[Layout('layouts.admin', ['breadcrumb' => 'Maintain your regional repair teams.', 'headerActionLabel' => 'Add Technician', 'headerActionUrl' => '/technicians/create'])] #[Title('Manage Technicians')] class extends Component
 {
     use WithPagination;
 
@@ -157,7 +157,7 @@ new #[Layout('layouts.admin', ['pageTitle' => 'Manage Technicians', 'topTitle' =
     <div class="flex items-start justify-between">
         <div>
             <p class="text-[11px] font-bold tracking-wider text-[#2563EB] uppercase">FEATURE 3 / ADMIN</p>
-            <h2 class="text-xl font-bold text-slate-900 mt-0.5">{{ __('Manage Technicians') }}</h2>
+            <h2 class="text-xl font-bold text-slate-900 mt-0.5">{{ __('technicians.manage_title') }}</h2>
             <p class="text-xs text-slate-500 mt-1">{{ __('Manage technician accounts, assigned regions, and availability.') }}</p>
         </div>
         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-[#2563EB] border border-blue-100">

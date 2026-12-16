@@ -64,7 +64,10 @@ class ReportVerificationQueueTest extends TestCase
             'password' => bcrypt('password'),
             'role' => 'officer',
             'region_id' => $this->regionA->id,
+            'is_active' => true,
         ]);
+
+        $this->actingAs($this->officer);
     }
 
     public function test_officer_can_view_verification_queue_page(): void
@@ -152,6 +155,32 @@ class ReportVerificationQueueTest extends TestCase
             ->assertDontSee('Cilandak Burst Pipe');
     }
 
+    public function test_officer_cannot_change_queue_to_another_region(): void
+    {
+        Report::create([
+            'ticket_number' => 'AIR-REGION-OWN',
+            'title' => 'Assigned region report',
+            'region_id' => $this->regionA->id,
+            'category_id' => $this->categoryLeak->id,
+            'status' => 'pending',
+        ]);
+
+        Report::create([
+            'ticket_number' => 'AIR-REGION-OTHER',
+            'title' => 'Other region report',
+            'region_id' => $this->regionB->id,
+            'category_id' => $this->categoryLeak->id,
+            'status' => 'pending',
+        ]);
+
+        Livewire::test(ReportVerificationQueue::class)
+            ->set('regionFilter', (string) $this->regionB->id)
+            ->call('applyFilters')
+            ->assertSee('Assigned region report')
+            ->assertDontSee('Other region report')
+            ->assertSet('appliedRegion', (string) $this->regionA->id);
+    }
+
     public function test_queue_filters_reports_by_category(): void
     {
         $leakReport = Report::create([
@@ -212,7 +241,7 @@ class ReportVerificationQueueTest extends TestCase
             ->assertDontSee('Cilandak Quality Issue');
     }
 
-    public function test_reset_filters_restores_all_reports(): void
+    public function test_reset_filters_keeps_reports_within_the_assigned_region(): void
     {
         Report::create([
             'ticket_number' => 'AIR-007',
@@ -240,10 +269,10 @@ class ReportVerificationQueueTest extends TestCase
             ->assertDontSee('Cilandak Report')
             ->call('resetFilters')
             ->assertSee('Kebayoran Report')
-            ->assertSee('Cilandak Report');
+            ->assertDontSee('Cilandak Report');
     }
 
-    public function test_only_new_status_reports_appear_in_queue(): void
+    public function test_pending_and_legacy_new_reports_appear_but_reviewed_reports_do_not(): void
     {
         Report::create([
             'ticket_number' => 'AIR-009',
@@ -253,6 +282,16 @@ class ReportVerificationQueueTest extends TestCase
             'region_id' => $this->regionA->id,
             'category_id' => $this->categoryLeak->id,
             'status' => 'New',
+        ]);
+
+        Report::create([
+            'ticket_number' => 'AIR-009B',
+            'title' => 'Canonical pending report',
+            'detailed_address' => 'Jl. Wijaya',
+            'reporter_name' => 'Sari',
+            'region_id' => $this->regionA->id,
+            'category_id' => $this->categoryLeak->id,
+            'status' => 'pending',
         ]);
 
         Report::create([
@@ -268,6 +307,7 @@ class ReportVerificationQueueTest extends TestCase
         Livewire::test(ReportVerificationQueue::class)
             ->set('appliedRegion', 'all')
             ->assertSee('Pending Verification Report')
+            ->assertSee('Canonical pending report')
             ->assertDontSee('Already Verified Report');
     }
 
