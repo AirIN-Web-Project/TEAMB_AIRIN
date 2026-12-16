@@ -117,4 +117,8 @@ Route::middleware(['auth', 'role:officer'])
 
         Route::post('/reports/{report}/reject', [ReportController::class, 'reject'])
             ->name('reports.reject');
+
+        // Resident feedback list (PBI-40)
+        Route::livewire('/feedback', 'pages::officer.feedback.index')
+            ->name('feedback.index');
     });
