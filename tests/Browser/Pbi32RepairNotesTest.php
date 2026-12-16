@@ -56,7 +56,7 @@ class Pbi32RepairNotesTest extends DuskTestCase
                 ->press('Complete task')
                 ->waitForText('Repair notes are required.')
                 ->assertSee('The task cannot be completed yet');
-                
+
         });
 
         $this->assertSame(ReportStatus::InProgress, $report->fresh()->status);

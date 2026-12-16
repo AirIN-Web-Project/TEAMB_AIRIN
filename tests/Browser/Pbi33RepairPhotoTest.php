@@ -60,7 +60,7 @@ class Pbi33RepairPhotoTest extends DuskTestCase
                 ->press('Complete task')
                 ->waitForText('A proof photo of the repair is required.')
                 ->assertSee('Fill in the notes and upload a valid photo to continue.');
-            
+
         });
 
         $this->assertSame(ReportStatus::InProgress, $report->fresh()->status);
