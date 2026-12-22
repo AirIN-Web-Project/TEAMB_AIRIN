@@ -1,13 +1,13 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\IssueCategoryController;
 use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\ReportRecapController;
-use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\ResidentAnnouncementController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
+use App\Http\Controllers\ResidentAnnouncementController;
 use App\Http\Controllers\TechnicianController;
 use App\Livewire\ReportVerificationDetails;
 use App\Livewire\ReportVerificationQueue;

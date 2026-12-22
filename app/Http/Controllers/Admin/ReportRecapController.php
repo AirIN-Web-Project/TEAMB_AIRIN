@@ -83,7 +83,7 @@ class ReportRecapController extends Controller
             ];
         }
 
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
         $worksheet = $spreadsheet->getActiveSheet();
         $worksheet->fromArray($rows, null, 'A1');
         $worksheet->setTitle('Report Recap');
@@ -102,6 +102,7 @@ class ReportRecapController extends Controller
         }
 
         $writer = new Xlsx($spreadsheet);
+
         return response()->streamDownload(
             fn () => $writer->save('php://output'),
             'airin-recap-'.now()->format('Ymd-His').'.xlsx',

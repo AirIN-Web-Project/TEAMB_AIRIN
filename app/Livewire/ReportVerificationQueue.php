@@ -6,8 +6,8 @@ use App\Enums\ReportStatus;
 use App\Models\IssueCategory;
 use App\Models\Region;
 use App\Models\Report;
+use App\Models\User;
 use Carbon\Carbon;
-use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -126,7 +126,7 @@ class ReportVerificationQueue extends Component
         ])->layout('layouts.airin', ['title' => 'Verify Reports']);
     }
 
-    private function authorizeOfficer(): \App\Models\User
+    private function authorizeOfficer(): User
     {
         $officer = auth()->user();
         abort_unless($officer && $officer->role === 'officer' && $officer->is_active, 403);

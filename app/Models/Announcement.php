@@ -15,8 +15,15 @@ class Announcement extends Model
         return ['is_published' => 'boolean', 'published_at' => 'datetime', 'expires_at' => 'datetime'];
     }
 
-    public function creator(): BelongsTo { return $this->belongsTo(User::class, 'created_by'); }
-    public function region(): BelongsTo { return $this->belongsTo(Region::class); }
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    public function region(): BelongsTo
+    {
+        return $this->belongsTo(Region::class);
+    }
 
     public function scopeVisible(Builder $query): Builder
     {

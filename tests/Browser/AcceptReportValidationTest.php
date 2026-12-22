@@ -16,7 +16,7 @@ class AcceptReportValidationTest extends DuskTestCase
         parent::setUp();
 
         $this->report = Report::create([
-            'report_code' => 'DUSK-' . strtoupper(Str::random(8)),
+            'report_code' => 'DUSK-'.strtoupper(Str::random(8)),
             'title' => 'Water pipe leakage validation test',
             'category' => 'Water Infrastructure',
             'region' => 'South Jakarta',
@@ -45,7 +45,7 @@ class AcceptReportValidationTest extends DuskTestCase
     public function test_officer_cannot_accept_report_without_priority(): void
     {
         $this->browse(function (Browser $browser) {
-            $browser->visit('/reports/' . $this->report->id)
+            $browser->visit('/reports/'.$this->report->id)
                 ->click('button[onclick*="accept-modal"]')
                 ->assertVisible('#accept-modal')
                 ->assertMissing('#accept-modal input[name="priority"]:checked')
