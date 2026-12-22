@@ -98,6 +98,14 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::redirect('admin/technicians', '/technicians')->name('admin.technicians.index');
 });
 
+Route::prefix('admin')
+    ->name('admin.')
+    ->middleware(['auth', 'admin'])
+    ->group(function () {
+        Route::get('technicians/create', [TechnicianController::class, 'create'])->name('technicians.create');
+        Route::post('technicians', [TechnicianController::class, 'store'])->name('technicians.store');
+    });
+
 if (file_exists(__DIR__.'/settings.php')) {
     require __DIR__.'/settings.php';
 }
