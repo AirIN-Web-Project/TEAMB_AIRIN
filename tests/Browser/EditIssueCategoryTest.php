@@ -22,7 +22,7 @@ class EditIssueCategoryTest extends DuskTestCase
 {
     public function test_edit_target_hours_successfully(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
         $category = IssueCategory::where('name', 'Turbid water')->first();
         $statusBefore = $category->is_active;
 
@@ -46,7 +46,7 @@ class EditIssueCategoryTest extends DuskTestCase
 
     public function test_edit_zero_target_hours(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
         $category = IssueCategory::where('name', 'Turbid water')->first();
         $hoursBefore = $category->target_hours;
 

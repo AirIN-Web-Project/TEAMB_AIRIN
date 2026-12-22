@@ -182,8 +182,8 @@ class EditIssueCategoryTest extends TestCase
         $response = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
             'name' => 'Updated Name',
             'description' => 'Updated description',
-            'default_priority' => 'high',
-            'target_hours' => 12,
+            'default_priority' => 'medium',
+            'target_hours' => 16,
         ]);
 
         $response->assertRedirect(route('admin.issue-categories.index'));
@@ -193,8 +193,8 @@ class EditIssueCategoryTest extends TestCase
             'id' => $category->id,
             'name' => 'Updated Name',
             'description' => 'Updated description',
-            'default_priority' => 'high',
-            'target_hours' => 12,
+            'default_priority' => 'medium',
+            'target_hours' => 16,
             'is_active' => true,
         ]);
     }
@@ -211,7 +211,7 @@ class EditIssueCategoryTest extends TestCase
         $response = $this->actingAs($admin)->put(route('admin.issue-categories.update', $category), [
             'name' => 'Turbid Water', // Same name
             'description' => 'Updated text',
-            'default_priority' => 'high',
+            'default_priority' => 'medium',
             'target_hours' => 10,
         ]);
 

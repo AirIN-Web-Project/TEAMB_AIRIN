@@ -20,7 +20,7 @@ class ManageIssueCategoriesTest extends DuskTestCase
 {
     public function test_search_category_by_name(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
 
         $this->browse(function (Browser $browser) use ($admin) {
             $browser->loginAs($admin)
@@ -36,7 +36,7 @@ class ManageIssueCategoriesTest extends DuskTestCase
 
     public function test_search_category_not_found(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
 
         $this->browse(function (Browser $browser) use ($admin) {
             $browser->loginAs($admin)

@@ -23,7 +23,7 @@ class AddIssueCategoryTest extends DuskTestCase
 {
     public function test_add_valid_category(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
         $name = 'Low water pressure '.time();
 
         $this->browse(function (Browser $browser) use ($admin, $name) {
@@ -50,7 +50,7 @@ class AddIssueCategoryTest extends DuskTestCase
 
     public function test_add_duplicate_name(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
         $countBefore = IssueCategory::count();
 
         $this->browse(function (Browser $browser) use ($admin) {

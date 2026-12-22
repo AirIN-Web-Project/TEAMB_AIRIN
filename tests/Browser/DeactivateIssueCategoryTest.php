@@ -24,7 +24,7 @@ class DeactivateIssueCategoryTest extends DuskTestCase
 {
     public function test_deactivate_category(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
         $category = IssueCategory::where('is_active', true)->orderBy('id')->firstOrFail();
         $active = IssueCategory::where('is_active', true)->count();
         $inactive = IssueCategory::where('is_active', false)->count();
@@ -50,7 +50,7 @@ class DeactivateIssueCategoryTest extends DuskTestCase
 
     public function test_inactive_category_has_no_deactivate_button(): void
     {
-        $admin = User::where('email', 'admin@airin.test')->first();
+        $admin = User::where('email', 'admin@airin.id')->first();
         $category = IssueCategory::where('name', 'Smelly water')->first();
 
         $this->browse(function (Browser $browser) use ($admin, $category) {
