@@ -131,6 +131,17 @@
         .sidebar-user-info { min-width: 0; flex: 1; }
         .sidebar-user-name { font-size: 0.8rem; font-weight: 600; color: #fff; truncate: true; }
         .sidebar-user-role { font-size: 0.7rem; color: rgba(255,255,255,0.4); text-transform: capitalize; }
+        .sidebar-logout-form { width: calc(100% - 42px); margin: 8px 0 0 42px; }
+        .sidebar-logout-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            width: 100%; padding: 7px 10px; border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 7px; background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.72);
+            font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        .sidebar-logout-button:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff; }
+        .sidebar-logout-button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+        .sidebar-logout-button svg { width: 15px; height: 15px; flex-shrink: 0; }
 
         /* ── Main content area ── */
         .admin-main {
@@ -256,6 +267,22 @@
                 Issue Categories
             </a>
             @endif
+            @if (Route::has('admin.recap.index'))
+            <a href="{{ route('admin.recap.index') }}"
+               class="sidebar-item {{ request()->routeIs('admin.recap.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M13 17V7"/><path d="M18 17v-8"/>
+                </svg>
+                Report Recap
+            </a>
+            <a href="{{ route('admin.announcements.index') }}"
+               class="sidebar-item {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 0 1-5.8-1.6"/><path d="M3 11v2"/>
+                </svg>
+                Announcements
+            </a>
+            @endif
         </nav>
 
         {{-- User profile --}}
@@ -266,6 +293,15 @@
                 <div class="sidebar-user-name">{{ auth()->user()->name }}</div>
                 <div class="sidebar-user-role">{{ ucfirst(auth()->user()->role) }}</div>
             </div>
+            <form method="POST" action="{{ route('logout') }}" class="sidebar-logout-form">
+                @csrf
+                <button type="submit" class="sidebar-logout-button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                    </svg>
+                    <span>Log out</span>
+                </button>
+            </form>
         </div>
         @endauth
     </aside>

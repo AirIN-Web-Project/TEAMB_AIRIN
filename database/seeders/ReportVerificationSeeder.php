@@ -17,7 +17,7 @@ class ReportVerificationSeeder extends Seeder
      */
     public function run(): void
     {
-        // 1. Regions (matching main schema: code, name, level)
+        // 1. Regions
         $kebayoranBaru = Region::firstOrCreate(
             ['name' => 'Kebayoran Baru'],
             [
@@ -50,7 +50,7 @@ class ReportVerificationSeeder extends Seeder
             ]
         );
 
-        // 2. Issue Categories (matching main schema: name, description, default_priority, target_hours, is_active)
+        // 2. Issue Categories
         $pipeLeak = IssueCategory::firstOrCreate(
             ['name' => 'Pipe leak'],
             [
@@ -102,13 +102,10 @@ class ReportVerificationSeeder extends Seeder
             ]
         );
 
-        // Also ensure default test user has officer role for convenience
-        User::where('email', 'test@example.com')->update([
-            'role' => 'officer',
-            'region_id' => $kebayoranBaru->id,
-        ]);
+        // Keep test@example.com as a resident.
+        // Do not change its role here.
 
-        // 4. Reports (Exact matching sample from screenshot)
+        // 4. Sample Reports
         $sampleReports = [
             [
                 'ticket_number' => 'AIR-261011-001',
@@ -119,7 +116,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567801',
                 'region_id' => $kebayoranBaru->id,
                 'category_id' => $pipeLeak->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'photo_path' => 'evidence/pipe-leak-photo.jpg',
                 'video_path' => 'evidence/pipe-inspection.mp4',
                 'created_at' => Carbon::parse('2026-10-11 08:42:00'),
@@ -133,7 +130,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567802',
                 'region_id' => $kebayoranBaru->id,
                 'category_id' => $waterQuality->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'photo_path' => 'evidence/cloudy-water-photo.jpg',
                 'video_path' => null,
                 'created_at' => Carbon::parse('2026-10-11 08:25:00'),
@@ -147,7 +144,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567803',
                 'region_id' => $kebayoranBaru->id,
                 'category_id' => $flowDisruption->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'photo_path' => null,
                 'video_path' => 'evidence/pipe-inspection.mp4',
                 'created_at' => Carbon::parse('2026-10-11 07:50:00'),
@@ -161,7 +158,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567804',
                 'region_id' => $kebayoranBaru->id,
                 'category_id' => $pipeLeak->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'created_at' => Carbon::parse('2026-10-10 17:10:00'),
             ],
             [
@@ -173,7 +170,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567805',
                 'region_id' => $kebayoranBaru->id,
                 'category_id' => $flowDisruption->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'created_at' => Carbon::parse('2026-10-10 15:30:00'),
             ],
             [
@@ -185,10 +182,11 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567806',
                 'region_id' => $kebayoranBaru->id,
                 'category_id' => $waterQuality->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'created_at' => Carbon::parse('2026-10-10 09:15:00'),
             ],
-            // Additional data for Cilandak region to test filtering
+
+            // Additional data for Cilandak region
             [
                 'ticket_number' => 'AIR-261011-007',
                 'title' => 'Burst main pipe near junction',
@@ -198,7 +196,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567807',
                 'region_id' => $cilandak->id,
                 'category_id' => $pipeLeak->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'created_at' => Carbon::parse('2026-10-11 09:00:00'),
             ],
             [
@@ -210,7 +208,7 @@ class ReportVerificationSeeder extends Seeder
                 'reporter_phone' => '081234567808',
                 'region_id' => $pancoran->id,
                 'category_id' => $noWater->id,
-                'status' => 'New',
+                'status' => 'pending',
                 'created_at' => Carbon::parse('2026-10-11 08:00:00'),
             ],
         ];

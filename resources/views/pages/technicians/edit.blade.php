@@ -10,7 +10,7 @@ use Livewire\Attributes\Locked;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 
-new #[Layout('layouts.admin', ['pageTitle' => 'Edit Technician', 'topTitle' => 'Edit Technician', 'breadcrumb' => 'Manage Technicians', 'headerActionLabel' => 'Back to Technicians', 'headerActionUrl' => '/technicians'])] #[Title('Edit Technician')] class extends Component
+new #[Layout('layouts.admin', ['breadcrumb' => 'Manage Technicians', 'headerActionLabel' => 'Back to Technicians', 'headerActionUrl' => '/technicians'])] #[Title('Edit Technician')] class extends Component
 {
     #[Locked]
     public int $technicianId;

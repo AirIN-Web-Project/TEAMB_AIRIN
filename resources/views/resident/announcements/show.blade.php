@@ -1,0 +1,2 @@
+@extends('layouts.resident')
+@section('content')<main class="mx-auto max-w-4xl space-y-4 p-6"><a href="{{ route('resident.announcements.index') }}" class="text-blue-700">← Announcements</a><article class="rounded-xl bg-white p-6 shadow"><h1 class="text-2xl font-bold">{{ $announcement->title }}</h1><p class="mt-1 text-sm text-slate-500">{{ $announcement->published_at?->format('d M Y') }} · {{ $announcement->region?->name ?? 'All residents' }}</p><div class="prose mt-6 max-w-none">{!! nl2br(e($announcement->body)) !!}</div></article></main>@endsection

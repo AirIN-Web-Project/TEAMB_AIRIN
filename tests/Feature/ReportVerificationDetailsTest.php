@@ -49,7 +49,10 @@ class ReportVerificationDetailsTest extends TestCase
             'password' => bcrypt('password'),
             'role' => 'officer',
             'region_id' => $this->region->id,
+            'is_active' => true,
         ]);
+
+        $this->actingAs($this->officer);
 
         $this->reportWithMedia = Report::create([
             'ticket_number' => 'AIR-261011-001',
@@ -170,5 +173,24 @@ class ReportVerificationDetailsTest extends TestCase
 
         $response->assertOk()
             ->assertSee(route('reports.verification.details', $this->reportWithMedia->id));
+    }
+
+    public function test_officer_cannot_view_report_details_outside_assigned_region(): void
+    {
+        $otherRegion = Region::create([
+            'code' => 'CLD',
+            'name' => 'Cilandak',
+            'level' => 'district',
+        ]);
+        $otherReport = Report::create([
+            'ticket_number' => 'AIR-OTHER-REGION',
+            'region_id' => $otherRegion->id,
+            'category_id' => $this->category->id,
+            'status' => 'pending',
+        ]);
+
+        $this->actingAs($this->officer)
+            ->get(route('reports.verification.details', $otherReport))
+            ->assertNotFound();
     }
 }
