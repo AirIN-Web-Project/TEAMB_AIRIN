@@ -13,5 +13,9 @@
 <label class="block">Audience region<select name="region_id" class="mt-1 w-full rounded border p-2"><option value="">All residents</option>@foreach($regions as $region)<option value="{{ $region->id }}" @selected(old('region_id',$announcement->region_id)==$region->id)>{{ $region->name }}</option>@endforeach</select></label>
 <label class="block">Publication date<input type="date" name="published_at" value="{{ old('published_at',$announcement->published_at?->format('Y-m-d')) }}" class="mt-1 w-full rounded border p-2"><span class="text-xs text-slate-500">Publishing with a future date schedules resident visibility.</span></label>
 <label class="block">Expiry (optional)<input type="date" name="expires_at" value="{{ old('expires_at',$announcement->expires_at?->format('Y-m-d')) }}" class="mt-1 w-full rounded border p-2"></label>
-<div class="flex gap-3"><button class="rounded bg-blue-700 px-4 py-2 text-white">Save draft</button><a href="{{ route('admin.announcements.index') }}" class="rounded border px-4 py-2">Back</a></div></form></main>
+<div class="flex flex-wrap gap-3">
+    <button type="submit" name="submission_action" value="draft" class="rounded bg-slate-100 px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-200">Save Draft</button>
+    <button type="submit" name="submission_action" value="publish" class="rounded bg-blue-700 px-4 py-2 font-semibold text-white shadow-sm transition hover:bg-blue-800 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">Publish Now</button>
+    <a href="{{ route('admin.announcements.index') }}" class="rounded border border-slate-200 px-4 py-2 font-semibold text-slate-700 transition hover:bg-slate-50">Back</a>
+</div></form></main>
 @endsection

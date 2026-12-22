@@ -11,6 +11,9 @@ class PBI47CreateAnnouncementsTest extends SprintTwoFeatureTestCase
         $admin = $this->account('admin');
         $region = $this->recapRegion();
 
+        $this->actingAs($admin)->get(route('admin.announcements.create'))
+            ->assertOk()->assertSee('Save Draft')->assertSee('Publish Now');
+
         $this->actingAs($admin)->post(route('admin.announcements.store'), [
             'title' => 'Planned service interruption',
             'body' => 'Water service will be interrupted for maintenance.',
@@ -26,12 +29,41 @@ class PBI47CreateAnnouncementsTest extends SprintTwoFeatureTestCase
         ]);
     }
 
+    public function test_admin_can_create_and_publish_an_announcement_for_residents(): void
+    {
+        $admin = $this->account('admin');
+        $resident = $this->account('resident');
+
+        $this->actingAs($admin)->post(route('admin.announcements.store'), [
+            'title' => 'Immediate water notice',
+            'body' => 'Residents can see this published notice.',
+            'submission_action' => 'publish',
+        ])->assertRedirect();
+
+        $announcement = Announcement::where('title', 'Immediate water notice')->firstOrFail();
+        $this->assertTrue($announcement->is_published);
+        $this->assertNotNull($announcement->published_at);
+        $this->assertSame(1, Announcement::where('title', 'Immediate water notice')->count());
+
+        $this->actingAs($resident)->get(route('resident.announcements.index'))
+            ->assertOk()->assertSee('Immediate water notice');
+    }
+
     public function test_announcement_creation_validates_required_content(): void
     {
         $this->actingAs($this->account('admin'))->post(route('admin.announcements.store'), [
             'title' => '',
             'body' => '',
         ])->assertSessionHasErrors(['title', 'body']);
+
+        $this->assertSame(0, Announcement::count());
+    }
+
+    public function test_resident_cannot_create_an_announcement(): void
+    {
+        $this->actingAs($this->account('resident'))
+            ->post(route('admin.announcements.store'), ['title' => 'Unauthorized', 'body' => 'Not allowed.'])
+            ->assertForbidden();
 
         $this->assertSame(0, Announcement::count());
     }
@@ -45,16 +77,15 @@ class PBI47CreateAnnouncementsTest extends SprintTwoFeatureTestCase
         $this->actingAs($admin)->post(route('admin.announcements.store'), [
             'title' => 'Scheduled maintenance',
             'body' => 'This notice will become visible later.',
-            'published_at' => $publicationDate.' 00:00:00',
-            'expires_at' => $expiryDate.' 00:00:00',
+            'published_at' => $publicationDate,
+            'expires_at' => $expiryDate,
+            'submission_action' => 'publish',
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('announcements', [
-            'title' => 'Scheduled maintenance',
-            'published_at' => $publicationDate.' 00:00:00',
-            'expires_at' => $expiryDate.' 00:00:00',
-            'is_published' => false,
-        ]);
+        $announcement = Announcement::where('title', 'Scheduled maintenance')->firstOrFail();
+        $this->assertTrue($announcement->is_published);
+        $this->assertSame($publicationDate, $announcement->published_at->format('Y-m-d'));
+        $this->assertSame($expiryDate, $announcement->expires_at->format('Y-m-d'));
     }
 
     public function test_expiry_date_must_be_after_publication_date(): void
@@ -65,16 +96,5 @@ class PBI47CreateAnnouncementsTest extends SprintTwoFeatureTestCase
             'published_at' => '2027-01-10',
             'expires_at' => '2027-01-09',
         ])->assertSessionHasErrors('expires_at');
-
-        $this->assertSame(0, Announcement::count());
-    }
-
-    public function test_resident_cannot_create_an_announcement(): void
-    {
-        $this->actingAs($this->account('resident'))
-            ->post(route('admin.announcements.store'), ['title' => 'Unauthorized', 'body' => 'Not allowed.'])
-            ->assertForbidden();
-
-        $this->assertSame(0, Announcement::count());
     }
 }

@@ -83,7 +83,7 @@ Route::middleware(['auth', 'role:admin'])
         Route::get('recap', [ReportRecapController::class, 'index'])->name('recap.index');
         Route::get('recap/export/pdf', [ReportRecapController::class, 'pdf'])->name('recap.pdf');
         Route::get('recap/export/excel', [ReportRecapController::class, 'excel'])->name('recap.excel');
-        Route::resource('announcements', AnnouncementController::class)->except(['destroy', 'show']);
+        Route::resource('announcements', AnnouncementController::class)->except(['show']);
         Route::patch('announcements/{announcement}/publish', [AnnouncementController::class, 'publish'])->name('announcements.publish');
         Route::patch('announcements/{announcement}/unpublish', [AnnouncementController::class, 'unpublish'])->name('announcements.unpublish');
     });

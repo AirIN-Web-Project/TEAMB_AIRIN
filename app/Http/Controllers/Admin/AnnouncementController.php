@@ -14,14 +14,28 @@ class AnnouncementController extends Controller
     {
         $announcements = Announcement::with('region')->when($request->filled('q'), fn ($q) => $q->where('title', 'like', '%'.trim($request->q).'%'))
             ->latest()->paginate(15)->withQueryString();
+
         return view('admin.announcements.index', compact('announcements'));
     }
 
-    public function create() { return view('admin.announcements.form', ['announcement' => new Announcement, 'regions' => Region::orderBy('name')->get()]); }
+    public function create()
+    {
+        return view('admin.announcements.form', ['announcement' => new Announcement, 'regions' => Region::orderBy('name')->get()]);
+    }
 
     public function store(Request $request)
     {
-        $announcement = Announcement::create($this->validated($request) + ['created_by' => $request->user()->id]);
+        $data = $this->validated($request);
+        $publishNow = ($data['submission_action'] ?? 'draft') === 'publish';
+        unset($data['submission_action']);
+
+        $data['is_published'] = $publishNow;
+        if ($publishNow && $data['published_at'] === null) {
+            $data['published_at'] = now();
+        }
+
+        $announcement = Announcement::create($data + ['created_by' => $request->user()->id]);
+
         return redirect()->route('admin.announcements.edit', $announcement)->with('success', 'Announcement created.');
     }
 
@@ -33,13 +47,23 @@ class AnnouncementController extends Controller
     public function update(Request $request, Announcement $announcement)
     {
         $data = $this->validated($request);
+        $publishNow = ($data['submission_action'] ?? 'draft') === 'publish';
+        unset($data['submission_action']);
+
         if (($data['published_at'] ?? null) === $announcement->published_at?->format('Y-m-d')) {
             unset($data['published_at']);
         }
         if (($data['expires_at'] ?? null) === $announcement->expires_at?->format('Y-m-d')) {
             unset($data['expires_at']);
         }
+
+        $data['is_published'] = $publishNow;
+        if ($publishNow && array_key_exists('published_at', $data) && $data['published_at'] === null) {
+            $data['published_at'] = now();
+        }
+
         $announcement->update($data);
+
         return back()->with('success', 'Announcement updated.');
     }
 
@@ -50,13 +74,22 @@ class AnnouncementController extends Controller
             'published_at' => DB::raw('COALESCE(published_at, CURRENT_TIMESTAMP)'),
             'updated_at' => DB::raw('CURRENT_TIMESTAMP'),
         ]);
+
         return back()->with('success', 'Announcement published.');
     }
 
     public function unpublish(Announcement $announcement)
     {
         $announcement->update(['is_published' => false]);
+
         return back()->with('success', 'Announcement unpublished.');
+    }
+
+    public function destroy(Announcement $announcement)
+    {
+        $announcement->delete();
+
+        return redirect()->route('admin.announcements.index')->with('success', 'Announcement deleted.');
     }
 
     private function validated(Request $request): array
@@ -77,9 +110,11 @@ class AnnouncementController extends Controller
             'region_id' => ['nullable', 'integer', 'exists:regions,id'],
             'published_at' => ['nullable', 'date'],
             'expires_at' => $expiryRules,
+            'submission_action' => ['nullable', 'in:draft,publish'],
         ]);
         $data['published_at'] = $data['published_at'] ?? null;
         $data['expires_at'] = $data['expires_at'] ?? null;
+
         return $data;
     }
 }

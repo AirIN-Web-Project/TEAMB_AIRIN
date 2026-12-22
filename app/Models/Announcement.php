@@ -24,6 +24,7 @@ class Announcement extends Model
             // Compare timestamps using the database session clock so MySQL's
             // TIMESTAMP timezone conversion stays consistent with CURRENT_TIMESTAMP.
             ->whereRaw('published_at <= CURRENT_TIMESTAMP')
-            ->where(fn ($q) => $q->whereNull('expires_at')->orWhereRaw('expires_at > CURRENT_TIMESTAMP'));
+            // The admin form captures an expiry date, so the whole date is eligible.
+            ->where(fn ($q) => $q->whereNull('expires_at')->orWhereRaw('DATE(expires_at) >= CURRENT_DATE'));
     }
 }

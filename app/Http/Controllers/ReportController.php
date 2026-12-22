@@ -16,16 +16,27 @@ class ReportController extends Controller
 {
     public function index(Request $request): View
     {
-        $query = Report::with(['resident', 'region', 'category'])
-            ->where('region_id', auth()->user()->region_id ?? 0)
-            ->latest('created_at');
+        $query = Report::query()
+            ->select('reports.*')
+            ->with(['resident', 'region', 'category'])
+            ->leftJoin('issue_categories', 'issue_categories.id', '=', 'reports.category_id')
+            ->where('reports.region_id', auth()->user()->region_id ?? 0)
+            ->orderByRaw("CASE COALESCE(reports.priority, issue_categories.default_priority)
+                WHEN 'urgent' THEN 1
+                WHEN 'high' THEN 2
+                WHEN 'medium' THEN 3
+                WHEN 'low' THEN 4
+                ELSE 5
+            END ASC")
+            ->orderBy('reports.created_at', 'asc')
+            ->orderBy('reports.id', 'asc');
 
         if ($request->filled('region_id') && (int) $request->input('region_id') === (int) auth()->user()->region_id) {
-            $query->where('region_id', $request->input('region_id'));
+            $query->where('reports.region_id', $request->input('region_id'));
         }
 
         if ($request->filled('category_id')) {
-            $query->where('category_id', $request->input('category_id'));
+            $query->where('reports.category_id', $request->input('category_id'));
         }
 
         if ($request->filled('q')) {

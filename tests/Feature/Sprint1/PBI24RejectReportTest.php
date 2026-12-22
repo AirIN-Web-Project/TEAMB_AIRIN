@@ -3,7 +3,7 @@
 namespace Tests\Feature\Sprint1;
 
 use App\Enums\ReportStatus;
-use App\Models\ReportStatusHistory;
+use App\Models\Report;
 
 class PBI24RejectReportTest extends PbiReportVerificationTestCase
 {
@@ -30,8 +30,24 @@ class PBI24RejectReportTest extends PbiReportVerificationTestCase
             'to_status' => ReportStatus::Rejected->value,
             'note' => $reason,
         ]);
-        $this->assertSame(0, \App\Models\Report::whereKey($report->id)
+        $this->assertSame(0, Report::whereKey($report->id)
             ->whereIn('status', [ReportStatus::Pending->value, 'New'])->count());
+    }
+
+    public function test_opening_rejection_confirmation_does_not_reject_the_report(): void
+    {
+        $report = $this->pendingReport();
+
+        $this->actingAs($this->officer)
+            ->get(route('officer.reports.show', $report))
+            ->assertOk()
+            ->assertSee('onclick="openModal(\'reject-modal\')"', false)
+            ->assertSee('type="button"', false)
+            ->assertSee('Confirm Report Rejection')
+            ->assertSee('type="submit" form="reject-report-form"', false);
+
+        $this->assertSame(ReportStatus::Pending, $report->fresh()->status);
+        $this->assertNull($report->fresh()->rejection_reason);
     }
 
     public function test_rejection_reason_is_required_and_must_be_descriptive(): void

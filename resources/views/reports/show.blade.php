@@ -451,6 +451,9 @@ body {
     font-size:17px;
 }
 
+.accept-confirmation h2 { color:#21834d; }
+.reject-confirmation h2 { color:#c73f48; }
+
 .modal p {
     font-size:10px;
     color:#7c879b;
@@ -962,10 +965,10 @@ body {
 >
     <div class="modal">
 
-        <h2 id="accept-title">Accept Report</h2>
+        <h2 id="accept-title">Choose Report Priority</h2>
 
         <p>
-            Select a priority before forwarding the report for follow-up.
+            Select a priority before confirming acceptance.
         </p>
 
         <div class="report-summary">
@@ -978,6 +981,8 @@ body {
         </div>
 
         <form
+            id="accept-report-form"
+            data-verification-action
             method="POST"
             action="{{ route('officer.reports.accept', $report) }}"
         >
@@ -1033,13 +1038,34 @@ body {
                     Cancel
                 </button>
 
-                <button class="btn primary" type="submit">
-                    Confirm acceptance
+                <button
+                    class="btn primary"
+                    type="button"
+                    onclick="openConfirmation('accept-report-form', 'accept-confirmation-modal')"
+                >
+                    Accept Report
                 </button>
 
             </div>
         </form>
 
+    </div>
+
+    <div
+        class="modal-backdrop accept-confirmation"
+        id="accept-confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="accept-confirmation-title"
+    >
+        <div class="modal">
+            <h2 id="accept-confirmation-title">Confirm Report Acceptance</h2>
+            <p>Are you sure you want to accept this report? The report will be marked as Accepted and assigned the selected priority.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn secondary" onclick="closeModal('accept-confirmation-modal')">Cancel</button>
+                <button type="submit" form="accept-report-form" class="btn primary">Yes, Accept Report</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1053,10 +1079,10 @@ body {
 >
     <div class="modal">
 
-        <h2 id="reject-title">Reject Report</h2>
+        <h2 id="reject-title">Enter Rejection Reason</h2>
 
         <p>
-            Please provide a reason for rejecting this report.
+            Provide the reason for rejecting this report.
         </p>
 
         <div class="report-summary">
@@ -1068,6 +1094,8 @@ body {
         </div>
 
         <form
+            id="reject-report-form"
+            data-verification-action
             method="POST"
             action="{{ route('officer.reports.reject', $report) }}"
         >
@@ -1098,15 +1126,33 @@ body {
 
                 <button
                     class="btn primary"
-                    type="submit"
+                    type="button"
                     style="background:#d94e58"
+                    onclick="openConfirmation('reject-report-form', 'reject-confirmation-modal')"
                 >
-                    Confirm rejection
+                    Reject Report
                 </button>
 
             </div>
         </form>
 
+    </div>
+
+    <div
+        class="modal-backdrop reject-confirmation"
+        id="reject-confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reject-confirmation-title"
+    >
+        <div class="modal">
+            <h2 id="reject-confirmation-title">Confirm Report Rejection</h2>
+            <p>Are you sure you want to reject this report? This action will change the report status to Rejected. Please make sure the rejection reason is correct.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn secondary" onclick="closeModal('reject-confirmation-modal')">Cancel</button>
+                <button type="submit" form="reject-report-form" class="btn primary" style="background:#d94e58">Yes, Reject Report</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1120,6 +1166,32 @@ function closeModals() {
         modal.classList.remove('open');
     });
 }
+
+function closeModal(id) {
+    document.getElementById(id)?.classList.remove('open');
+}
+
+function openConfirmation(formId, modalId) {
+    const form = document.getElementById(formId);
+
+    if (form && form.reportValidity()) {
+        openModal(modalId);
+    }
+}
+
+document.querySelectorAll('form[data-verification-action]').forEach(form => {
+    form.addEventListener('submit', event => {
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        document.querySelectorAll(`button[type="submit"][form="${form.id}"], #${form.id} button[type="submit"]`).forEach(button => {
+            button.disabled = true;
+        });
+    });
+});
 
 document.querySelectorAll('.modal-backdrop').forEach(modal => {
     modal.addEventListener('click', event => {

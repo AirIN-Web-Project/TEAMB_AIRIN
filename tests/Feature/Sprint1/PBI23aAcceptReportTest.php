@@ -3,6 +3,7 @@
 namespace Tests\Feature\Sprint1;
 
 use App\Enums\ReportStatus;
+use App\Models\Region;
 use App\Models\Report;
 use App\Models\ReportStatusHistory;
 use App\Models\User;
@@ -33,10 +34,26 @@ class PBI23aAcceptReportTest extends PbiReportVerificationTestCase
             ->whereIn('status', [ReportStatus::Pending->value, 'New'])->count());
     }
 
+    public function test_opening_acceptance_confirmation_does_not_accept_the_report(): void
+    {
+        $report = $this->pendingReport();
+
+        $this->actingAs($this->officer)
+            ->get(route('officer.reports.show', $report))
+            ->assertOk()
+            ->assertSee('onclick="openModal(\'accept-modal\')"', false)
+            ->assertSee('type="button"', false)
+            ->assertSee('Confirm Report Acceptance')
+            ->assertSee('type="submit" form="accept-report-form"', false);
+
+        $this->assertSame(ReportStatus::Pending, $report->fresh()->status);
+        $this->assertNull($report->fresh()->priority);
+    }
+
     public function test_officer_cannot_accept_a_report_outside_their_assigned_region(): void
     {
         $outsideRegionReport = $this->pendingReport([
-            'region_id' => \App\Models\Region::factory()->create()->id,
+            'region_id' => Region::factory()->create()->id,
         ]);
 
         $this->actingAs($this->officer)
