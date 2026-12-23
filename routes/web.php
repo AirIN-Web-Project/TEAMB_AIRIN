@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\RegionController;
 use App\Http\Controllers\Admin\ReportRecapController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\MiniDashboardController;
+use App\Http\Controllers\RepairPhotoController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\ResidentAnnouncementController;
@@ -62,6 +63,22 @@ Route::middleware(['auth', 'role:resident'])->group(function () {
     Route::get('announcements/{announcement}', [ResidentAnnouncementController::class, 'show'])->name('resident.announcements.show');
 });
 
+// Technician: complete a task with notes and a proof photo, or postpone it (PBI-32 to PBI-34)
+Route::middleware(['auth', 'role:technician'])
+    ->prefix('technician')
+    ->name('technician.')
+    ->group(function () {
+        Route::livewire('tasks', 'pages::technician.tasks.index')->name('tasks.index');
+        Route::livewire('tasks/{report}/complete', 'pages::technician.tasks.complete')->name('tasks.complete');
+        Route::livewire('tasks/{report}/completed', 'pages::technician.tasks.completed')->name('tasks.completed');
+        Route::livewire('tasks/{report}/postpone', 'pages::technician.tasks.postpone')->name('tasks.postpone');
+    });
+
+// Repair proof photo: visible to the technician, the reporting resident and the office (PBI-33)
+Route::middleware('auth')
+    ->get('reports/{report}/repair-photo', RepairPhotoController::class)
+    ->name('reports.repair-photo');
+
 Route::post('/logout', [AuthController::class, 'logout'])
     ->middleware('auth')
     ->name('logout');
@@ -71,7 +88,7 @@ Route::middleware('auth')->get('/dashboard', function () {
     return match (Auth::user()?->role) {
         'admin' => redirect()->route('admin.regions.index'),
         'officer' => redirect()->route('officer.dashboard'),
-        'technician' => redirect('/technician/tasks'),
+        'technician' => redirect()->route('technician.tasks.index'),
         'resident' => redirect()->route('resident.home'),
         default => view('dashboard'),
     };
