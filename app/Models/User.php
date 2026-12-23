@@ -95,6 +95,8 @@ class User extends Authenticatable
     public function reportNotifications(): HasMany
     {
         return $this->hasMany(ReportNotification::class, 'user_id');
+    }
+
     public function createdAnnouncements(): HasMany
     {
         return $this->hasMany(Announcement::class, 'created_by');

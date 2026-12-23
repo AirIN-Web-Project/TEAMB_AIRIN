@@ -322,7 +322,7 @@ class NotificationsTest extends DuskTestCase
                 ".then(() => { document.body.dataset.markReadAttempt = 'resolved'; })".
                 ".catch(() => { document.body.dataset.markReadAttempt = 'rejected'; });"
             );
-            $browser->waitUntil("document.body.dataset.markReadAttempt !== undefined")
+            $browser->waitUntil('document.body.dataset.markReadAttempt !== undefined')
                 ->assertDontSee('AIR-261008-032');
 
             $this->assertSame('rejected', $browser->script('return document.body.dataset.markReadAttempt;')[0]);
