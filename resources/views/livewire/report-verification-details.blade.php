@@ -21,12 +21,19 @@
         <div class="flex items-center gap-2">
             <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
                 <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                <span>Status: {{ $report->status }}</span>
+                <span>Status: {{ $report->status instanceof \App\Enums\ReportStatus ? $report->status->label() : $report->status }}</span>
             </span>
             <span class="inline-flex items-center rounded-full bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700 ring-1 ring-inset ring-blue-700/20">
                 {{ $report->category->name ?? 'Category' }}
             </span>
         </div>
+
+        @if ($report->isAwaitingVerification())
+            <a href="{{ route('officer.reports.show', $report) }}" id="btn-open-verification-actions" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">
+                <span>Accept or reject report</span>
+                <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+            </a>
+        @endif
     </div>
 
     <!-- Main Title & Meta -->

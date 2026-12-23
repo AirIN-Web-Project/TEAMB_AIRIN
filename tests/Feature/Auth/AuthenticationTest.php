@@ -17,6 +17,29 @@ class AuthenticationTest extends TestCase
         $response->assertOk();
     }
 
+    public function test_quick_login_credentials_are_only_rendered_in_local_environment(): void
+    {
+        $this->app['env'] = 'local';
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertSee('Quick Login (Development Only)')
+            ->assertSee('admin@airin.id')
+            ->assertSee('budi@airin.id')
+            ->assertSee('test@example.com')
+            ->assertSee('Password: password');
+
+        $this->app['env'] = 'production';
+
+        $this->get(route('login'))
+            ->assertOk()
+            ->assertDontSee('Quick Login (Development Only)')
+            ->assertDontSee('budi@airin.id')
+            ->assertDontSee('test@example.com')
+            ->assertDontSee('Default credentials:')
+            ->assertDontSee('Password: password');
+    }
+
     public function test_residents_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();

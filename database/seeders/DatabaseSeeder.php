@@ -191,6 +191,7 @@ class DatabaseSeeder extends Seeder
 
         $this->call(ReportVerificationSeeder::class);
         $this->call(Pbi35To37DemoSeeder::class);
+        $this->call(TechnicianAssignmentSeeder::class);
     }
 
     /**
