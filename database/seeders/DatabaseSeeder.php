@@ -190,6 +190,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call(ReportVerificationSeeder::class);
+        $this->call(TechnicianAssignmentSeeder::class);
     }
 
     /**
