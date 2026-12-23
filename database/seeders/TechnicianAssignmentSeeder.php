@@ -83,6 +83,7 @@ class TechnicianAssignmentSeeder extends Seeder
                 'reporter_phone' => '081299887702',
                 'priority' => 'urgent',
                 'status' => ReportStatus::Assigned->value,
+                'technician_id' => $techDika->user_id,
             ]
         );
 
@@ -110,6 +111,7 @@ class TechnicianAssignmentSeeder extends Seeder
                 'reporter_phone' => '081299887703',
                 'priority' => 'medium',
                 'status' => ReportStatus::Assigned->value,
+                'technician_id' => $techRizky->user_id,
             ]
         );
 

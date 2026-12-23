@@ -91,6 +91,7 @@ class TechnicianAssignmentService
 
             $lockedReport->update([
                 'status' => ReportStatus::Assigned->value,
+                'technician_id' => $technician->user_id,
             ]);
 
             ReportStatusHistory::create([
@@ -166,9 +167,15 @@ class TechnicianAssignmentService
                 ? $lockedReport->status->value
                 : (string) $lockedReport->status;
 
+            $reportUpdates = [
+                'technician_id' => $newTechnician->user_id,
+            ];
+
             if ($currentStatus !== ReportStatus::Assigned->value && $currentStatus !== ReportStatus::InProgress->value) {
-                $lockedReport->update(['status' => ReportStatus::Assigned->value]);
+                $reportUpdates['status'] = ReportStatus::Assigned->value;
             }
+
+            $lockedReport->update($reportUpdates);
 
             ReportStatusHistory::create([
                 'report_id' => $lockedReport->id,
