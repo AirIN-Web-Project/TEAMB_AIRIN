@@ -56,6 +56,7 @@ class ReportStatusSummaryTest extends TestCase
             ReportStatus::Accepted->value => 2,
             ReportStatus::Assigned->value => 1,
             ReportStatus::InProgress->value => 4,
+            ReportStatus::Postponed->value => 0,
             ReportStatus::Completed->value => 2,
             ReportStatus::Closed->value => 5,
             ReportStatus::Rejected->value => 1,
