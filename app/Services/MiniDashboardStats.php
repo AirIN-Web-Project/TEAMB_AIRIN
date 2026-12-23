@@ -25,6 +25,7 @@ class MiniDashboardStats
         ReportStatus::Accepted,
         ReportStatus::Assigned,
         ReportStatus::InProgress,
+        ReportStatus::Postponed,
         ReportStatus::Completed,
         ReportStatus::Closed,
         ReportStatus::Rejected,
