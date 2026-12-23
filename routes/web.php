@@ -12,6 +12,8 @@ use App\Http\Controllers\ResidentAnnouncementController;
 use App\Http\Controllers\TechnicianController;
 use App\Livewire\ReportVerificationDetails;
 use App\Livewire\ReportVerificationQueue;
+use App\Livewire\TechnicianAssignmentManage;
+use App\Livewire\TechnicianAssignments;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -136,4 +138,10 @@ Route::middleware(['auth', 'role:officer'])
 
         Route::post('/reports/{report}/reject', [ReportController::class, 'reject'])
             ->name('reports.reject');
+
+        // Technician Assignment (PBI-25 to PBI-28)
+        Route::get('/assignments', TechnicianAssignments::class)
+            ->name('assignments.index');
+        Route::get('/assignments/{report}', TechnicianAssignmentManage::class)
+            ->name('assignments.manage');
     });
