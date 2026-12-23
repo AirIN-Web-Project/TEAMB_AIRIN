@@ -31,10 +31,16 @@ new #[Title('Notifications')] #[Layout('layouts.resident')] class extends Compon
 
     public function markAsRead(int $notificationId): void
     {
-        Auth::user()->reportNotifications()
+        $notification = Auth::user()->reportNotifications()
             ->whereKey($notificationId)
-            ->whereNull('read_at')
-            ->update(['read_at' => now()]);
+            ->firstOrFail();
+
+        if ($notification->read_at === null) {
+            Auth::user()->reportNotifications()
+                ->whereKey($notificationId)
+                ->whereNull('read_at')
+                ->update(['read_at' => now()]);
+        }
 
         unset($this->notifications, $this->unreadCount);
         $this->dispatch('notifications-read');
