@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Report extends Model
 {
@@ -117,6 +118,28 @@ class Report extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(ReportStatusHistory::class);
+    }
+
+    /**
+     * Get all technician assignments for this report.
+     *
+     * @return HasMany<ReportAssignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(ReportAssignment::class)->latest('assigned_at');
+    }
+
+    /**
+     * Get the currently active technician assignment for this report.
+     *
+     * @return HasOne<ReportAssignment, $this>
+     */
+    public function activeAssignment(): HasOne
+    {
+        return $this->hasOne(ReportAssignment::class)
+            ->where('status', ReportAssignment::STATUS_ACTIVE)
+            ->latestOfMany('id');
     }
 
     /**

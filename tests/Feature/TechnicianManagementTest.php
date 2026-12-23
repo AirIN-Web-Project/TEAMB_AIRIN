@@ -20,10 +20,10 @@ class TechnicianManagementTest extends TestCase
         $this->assertDatabaseHas('regions', ['name' => 'Bandung', 'province' => 'Jawa Barat']);
     }
 
-    public function test_user_can_filter_edit_and_deactivate_a_technician_from_the_roster(): void
+    public function test_admin_can_filter_edit_and_deactivate_a_technician_from_the_roster(): void
     {
         $this->withoutVite();
-        $this->actingAs(User::factory()->create());
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
 
         $region = Region::firstOrCreate(['name' => 'Semarang'], ['province' => 'Jawa Tengah']);
         $otherRegion = Region::firstOrCreate(['name' => 'Surakarta'], ['province' => 'Jawa Tengah']);
