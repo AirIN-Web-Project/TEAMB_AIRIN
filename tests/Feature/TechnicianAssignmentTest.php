@@ -156,6 +156,7 @@ class TechnicianAssignmentTest extends TestCase
         $this->acceptedReport->refresh();
 
         $this->assertEquals(ReportStatus::Assigned, $this->acceptedReport->status);
+        $this->assertEquals($this->techAvailableA1->user_id, $this->acceptedReport->technician_id);
         $this->assertDatabaseHas('report_assignments', [
             'report_id' => $this->acceptedReport->id,
             'technician_id' => $this->techAvailableA1->id,
@@ -216,6 +217,7 @@ class TechnicianAssignmentTest extends TestCase
         $this->assertEquals(ReportAssignment::STATUS_REPLACED, $oldAssignment->status);
         $this->assertEquals('Assigned technician is currently on sick leave.', $oldAssignment->replacement_reason);
         $this->assertNotNull($oldAssignment->replaced_by_assignment_id);
+        $this->assertEquals($this->techAvailableA2->user_id, $this->acceptedReport->fresh()->technician_id);
 
         $this->assertDatabaseHas('report_assignments', [
             'report_id' => $this->acceptedReport->id,
