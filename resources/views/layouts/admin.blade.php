@@ -137,6 +137,17 @@
             text-overflow: ellipsis;
         }
         .sidebar-user-role { font-size: 0.7rem; color: rgba(255,255,255,0.4); text-transform: capitalize; }
+        .sidebar-logout-form { width: calc(100% - 42px); margin: 8px 0 0 42px; }
+        .sidebar-logout-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+            width: 100%; padding: 7px 10px; border: 1px solid rgba(255,255,255,0.16);
+            border-radius: 7px; background: rgba(255,255,255,0.04); color: rgba(255,255,255,0.72);
+            font: inherit; font-size: 0.75rem; font-weight: 500; cursor: pointer;
+            transition: background 0.15s, border-color 0.15s, color 0.15s;
+        }
+        .sidebar-logout-button:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.1); color: #fff; }
+        .sidebar-logout-button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+        .sidebar-logout-button svg { width: 15px; height: 15px; flex-shrink: 0; }
 
         .sidebar-logout-btn {
             background: transparent;
@@ -234,9 +245,18 @@
         <nav class="sidebar-nav">
             <div class="sidebar-section-label">Operations Menu</div>
 
-            @if (Route::has('dashboard'))
-            <a href="{{ route('dashboard') }}"
-               class="sidebar-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
+            @php
+                $sidebarRole = auth()->user()?->role;
+                $dashboardRoute = match ($sidebarRole) {
+                    'admin' => 'admin.dashboard',
+                    'officer' => 'officer.dashboard',
+                    default => 'dashboard',
+                };
+            @endphp
+
+            @if (Route::has($dashboardRoute))
+            <a href="{{ route($dashboardRoute) }}"
+               class="sidebar-item {{ request()->routeIs('dashboard', 'admin.dashboard', 'officer.dashboard') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                     <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
                     <rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/>
@@ -256,7 +276,7 @@
             </a>
             @endif
 
-            @if (Route::has('admin.regions.index'))
+            @if ($sidebarRole === 'admin' && Route::has('admin.regions.index'))
             <a href="{{ route('admin.regions.index') }}"
                class="sidebar-item {{ request()->routeIs('admin.regions.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -276,7 +296,7 @@
             </a>
             @endif
 
-            @if (Route::has('admin.issue-categories.index'))
+            @if ($sidebarRole === 'admin' && Route::has('admin.issue-categories.index'))
             <a href="{{ route('admin.issue-categories.index') }}"
                class="sidebar-item {{ request()->routeIs('admin.issue-categories.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -284,6 +304,22 @@
                     <line x1="7" y1="7" x2="7.01" y2="7"/>
                 </svg>
                 Issue Categories
+            </a>
+            @endif
+            @if (Route::has('admin.recap.index'))
+            <a href="{{ route('admin.recap.index') }}"
+               class="sidebar-item {{ request()->routeIs('admin.recap.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 3v18h18"/><path d="M8 17v-4"/><path d="M13 17V7"/><path d="M18 17v-8"/>
+                </svg>
+                Report Recap
+            </a>
+            <a href="{{ route('admin.announcements.index') }}"
+               class="sidebar-item {{ request()->routeIs('admin.announcements.*') ? 'active' : '' }}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m3 11 18-5v12L3 13v-2Z"/><path d="M11.6 16.8a3 3 0 0 1-5.8-1.6"/><path d="M3 11v2"/>
+                </svg>
+                Announcements
             </a>
             @endif
         </nav>

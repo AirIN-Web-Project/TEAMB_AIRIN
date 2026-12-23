@@ -30,4 +30,42 @@ class ReportPolicy
     {
         return $this->update($user, $report);
     }
+
+    /**
+     * Technicians may complete only their own tasks that are still in progress.
+     */
+    public function complete(User $user, Report $report): bool
+    {
+        return $user->hasRole('technician')
+            && $report->technician()->is($user)
+            && $report->isInProgress();
+    }
+
+    /**
+     * Technicians may postpone the same tasks they could complete.
+     */
+    public function postpone(User $user, Report $report): bool
+    {
+        return $this->complete($user, $report);
+    }
+
+    /**
+     * Technicians may look back at the result of a repair they completed.
+     */
+    public function viewRepairResult(User $user, Report $report): bool
+    {
+        return $user->hasRole('technician')
+            && $report->technician()->is($user)
+            && $report->isCompleted();
+    }
+
+    /**
+     * The proof photo is visible to the technician, the resident and the office.
+     */
+    public function viewRepairPhoto(User $user, Report $report): bool
+    {
+        return $report->technician()->is($user)
+            || $report->resident()->is($user)
+            || in_array($user->role, ['officer', 'admin'], true);
+    }
 }

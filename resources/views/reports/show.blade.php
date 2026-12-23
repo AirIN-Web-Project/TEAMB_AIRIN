@@ -118,7 +118,31 @@ body {
     display:flex;
     gap:10px;
     align-items:center;
+    flex-wrap:wrap;
 }
+
+.profile-info { min-width:0; flex:1; }
+.logout-form { width:calc(100% - 40px); margin:8px 0 0 40px; }
+.logout-button {
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    width:100%;
+    padding:8px 10px;
+    border:1px solid #29334b;
+    border-radius:7px;
+    background:#131d3b;
+    color:#c5ccdc;
+    font:inherit;
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+    transition:background .15s,border-color .15s,color .15s;
+}
+.logout-button:hover { border-color:#46536e; background:#1e2a49; color:#fff; }
+.logout-button:focus-visible { outline:2px solid #60a5fa; outline-offset:2px; }
+.logout-button svg { width:15px; height:15px; flex-shrink:0; }
 
 .avatar {
     width:30px;
@@ -214,6 +238,7 @@ body {
 .pending { background:#fff4dc; color:#c48724; }
 .accepted { background:#e7f8ef; color:#238951; }
 .rejected { background:#fff0f0; color:#d24747; }
+.reopened { background:#fff0f1; color:#c73f48; }
 
 .columns {
     display:grid;
@@ -427,6 +452,9 @@ body {
     font-size:17px;
 }
 
+.accept-confirmation h2 { color:#21834d; }
+.reject-confirmation h2 { color:#c73f48; }
+
 .modal p {
     font-size:10px;
     color:#7c879b;
@@ -532,6 +560,9 @@ body {
     }
 
     .nav a { justify-content:center; padding:13px 0; }
+    .logout-form { width:100%; margin:10px 0 0; display:flex; justify-content:center; }
+    .logout-button { width:42px; height:38px; padding:0; }
+    .logout-button span { display:none; }
     .topbar { padding:0 14px; }
     .content { padding:20px 12px; }
     .title-row { flex-direction:column; }
@@ -544,7 +575,10 @@ body {
 <body>
 
 @php
-    $status = $report->status->value;
+    $rawStatus = $report->status instanceof \App\Enums\ReportStatus
+        ? $report->status->value
+        : strtolower((string) $report->status);
+    $status = $rawStatus === 'new' ? 'pending' : $rawStatus;
 
     $rejectionHistory = $report->statusHistories
         ->first(fn ($history) => $history->to_status === \App\Enums\ReportStatus::Rejected);
@@ -574,7 +608,7 @@ body {
         <div class="nav-label">MAIN MENU</div>
 
         <nav class="nav">
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.dashboard') }}">
                 <span class="icon">▦</span>
                 <span class="navtext">Dashboard</span>
             </a>
@@ -609,10 +643,21 @@ body {
             <div class="avatar">
                 {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 2)) }}
             </div>
-            <div>
+            <div class="profile-info">
                 <strong>{{ auth()->user()->name ?? 'Officer' }}</strong>
                 <small>Officer</small>
             </div>
+            @auth
+            <form method="POST" action="{{ route('logout') }}" class="logout-form">
+                @csrf
+                <button type="submit" class="logout-button" title="Logout" aria-label="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </form>
+            @endauth
         </div>
 
     </aside>
@@ -853,6 +898,10 @@ body {
                                 Check the photo, location, and description.
                                 Accept with a priority or reject with a reason.
 
+                            @elseif($status === 'reopened')
+                                The resident reported that the problem is not resolved.
+                                Review the report again and accept or reject it.
+
                             @elseif($status === 'accepted')
                                 This report was accepted with
                                 {{ ucfirst($report->priority ?? 'unassigned') }} priority.
@@ -868,7 +917,7 @@ body {
 
                         </div>
 
-                        @if($status === 'pending')
+                        @if($report->canBeVerified())
 
                             <div class="actions">
                                 <button
@@ -921,10 +970,10 @@ body {
 >
     <div class="modal">
 
-        <h2 id="accept-title">Accept Report</h2>
+        <h2 id="accept-title">Choose Report Priority</h2>
 
         <p>
-            Select a priority before forwarding the report for follow-up.
+            Select a priority before confirming acceptance.
         </p>
 
         <div class="report-summary">
@@ -937,6 +986,8 @@ body {
         </div>
 
         <form
+            id="accept-report-form"
+            data-verification-action
             method="POST"
             action="{{ route('officer.reports.accept', $report) }}"
         >
@@ -992,13 +1043,34 @@ body {
                     Cancel
                 </button>
 
-                <button class="btn primary" type="submit">
-                    Confirm acceptance
+                <button
+                    class="btn primary"
+                    type="button"
+                    onclick="openConfirmation('accept-report-form', 'accept-confirmation-modal')"
+                >
+                    Accept Report
                 </button>
 
             </div>
         </form>
 
+    </div>
+
+    <div
+        class="modal-backdrop accept-confirmation"
+        id="accept-confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="accept-confirmation-title"
+    >
+        <div class="modal">
+            <h2 id="accept-confirmation-title">Confirm Report Acceptance</h2>
+            <p>Are you sure you want to accept this report? The report will be marked as Accepted and assigned the selected priority.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn secondary" onclick="closeModal('accept-confirmation-modal')">Cancel</button>
+                <button type="submit" form="accept-report-form" class="btn primary">Yes, Accept Report</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1012,10 +1084,10 @@ body {
 >
     <div class="modal">
 
-        <h2 id="reject-title">Reject Report</h2>
+        <h2 id="reject-title">Enter Rejection Reason</h2>
 
         <p>
-            Please provide a reason for rejecting this report.
+            Provide the reason for rejecting this report.
         </p>
 
         <div class="report-summary">
@@ -1027,6 +1099,8 @@ body {
         </div>
 
         <form
+            id="reject-report-form"
+            data-verification-action
             method="POST"
             action="{{ route('officer.reports.reject', $report) }}"
         >
@@ -1057,15 +1131,33 @@ body {
 
                 <button
                     class="btn primary"
-                    type="submit"
+                    type="button"
                     style="background:#d94e58"
+                    onclick="openConfirmation('reject-report-form', 'reject-confirmation-modal')"
                 >
-                    Confirm rejection
+                    Reject Report
                 </button>
 
             </div>
         </form>
 
+    </div>
+
+    <div
+        class="modal-backdrop reject-confirmation"
+        id="reject-confirmation-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reject-confirmation-title"
+    >
+        <div class="modal">
+            <h2 id="reject-confirmation-title">Confirm Report Rejection</h2>
+            <p>Are you sure you want to reject this report? This action will change the report status to Rejected. Please make sure the rejection reason is correct.</p>
+            <div class="modal-actions">
+                <button type="button" class="btn secondary" onclick="closeModal('reject-confirmation-modal')">Cancel</button>
+                <button type="submit" form="reject-report-form" class="btn primary" style="background:#d94e58">Yes, Reject Report</button>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -1079,6 +1171,32 @@ function closeModals() {
         modal.classList.remove('open');
     });
 }
+
+function closeModal(id) {
+    document.getElementById(id)?.classList.remove('open');
+}
+
+function openConfirmation(formId, modalId) {
+    const form = document.getElementById(formId);
+
+    if (form && form.reportValidity()) {
+        openModal(modalId);
+    }
+}
+
+document.querySelectorAll('form[data-verification-action]').forEach(form => {
+    form.addEventListener('submit', event => {
+        if (form.dataset.submitting === 'true') {
+            event.preventDefault();
+            return;
+        }
+
+        form.dataset.submitting = 'true';
+        document.querySelectorAll(`button[type="submit"][form="${form.id}"], #${form.id} button[type="submit"]`).forEach(button => {
+            button.disabled = true;
+        });
+    });
+});
 
 document.querySelectorAll('.modal-backdrop').forEach(modal => {
     modal.addEventListener('click', event => {

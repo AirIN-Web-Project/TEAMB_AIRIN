@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Enums\ReportStatus;
+use App\Models\Feedback;
 use App\Models\IssueCategory;
 use App\Models\Region;
 use App\Models\Report;
@@ -185,11 +186,27 @@ class DatabaseSeeder extends Seeder
                     );
 
                     $this->seedProgress($report, $resident, $officer);
+
+                    if ($report->status === ReportStatus::Closed) {
+                        Feedback::firstOrCreate(
+                            ['report_id' => $report->id, 'is_resolved' => true],
+                            ['rating' => 4, 'comment' => 'The technician arrived on time and the water flows normally again.']
+                        );
+                    }
+
+                    if ($report->status === ReportStatus::Reopened) {
+                        Feedback::firstOrCreate(
+                            ['report_id' => $report->id, 'is_resolved' => false],
+                            ['comment' => 'Water is still turbid after the repair.']
+                        );
+                    }
                 }
             }
         }
 
         $this->call(ReportVerificationSeeder::class);
+        $this->call(Pbi35To37DemoSeeder::class);
+        $this->call(TechnicianAssignmentSeeder::class);
     }
 
     /**
@@ -202,8 +219,10 @@ class DatabaseSeeder extends Seeder
             ReportStatus::Accepted, ReportStatus::Rejected, ReportStatus::Cancelled => [$report->status],
             ReportStatus::Assigned => [ReportStatus::Accepted, ReportStatus::Assigned],
             ReportStatus::InProgress => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress],
+            ReportStatus::Postponed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Postponed],
             ReportStatus::Completed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed],
             ReportStatus::Closed => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed, ReportStatus::Closed],
+            ReportStatus::Reopened => [ReportStatus::Accepted, ReportStatus::Assigned, ReportStatus::InProgress, ReportStatus::Completed, ReportStatus::Reopened],
         };
 
         $report->statusHistories()->firstOrCreate([
@@ -216,12 +235,19 @@ class DatabaseSeeder extends Seeder
         $from = ReportStatus::Pending;
 
         foreach ($steps as $hours => $to) {
+            $byResident = in_array($to, [ReportStatus::Closed, ReportStatus::Reopened, ReportStatus::Cancelled], true);
+
             $report->statusHistories()->firstOrCreate([
                 'from_status' => $from,
                 'to_status' => $to,
             ], [
-                'changed_by' => $to === ReportStatus::Cancelled ? $resident->id : $officer->id,
-                'note' => $to === ReportStatus::Rejected ? 'The location is outside the service area.' : null,
+                'changed_by' => $byResident ? $resident->id : $officer->id,
+                'note' => match ($to) {
+                    ReportStatus::Rejected => 'The location is outside the service area.',
+                    ReportStatus::Closed => 'Resident confirmed the issue is resolved.',
+                    ReportStatus::Reopened => 'Water is still turbid after the repair.',
+                    default => null,
+                },
                 'created_at' => $report->created_at->addHours($hours + 1),
             ]);
 

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Report extends Model
 {
@@ -32,6 +33,13 @@ class Report extends Model
         'verified_by',
         'verified_at',
         'rejection_reason',
+        'technician_id',
+        'repair_notes',
+        'repair_photo_path',
+        'repair_photo_name',
+        'completed_at',
+        'postpone_reason',
+        'postponed_at',
     ];
 
     /**
@@ -43,6 +51,8 @@ class Report extends Model
     {
         return [
             'verified_at' => 'datetime',
+            'completed_at' => 'datetime',
+            'postponed_at' => 'datetime',
         ];
     }
 
@@ -91,6 +101,16 @@ class Report extends Model
     }
 
     /**
+     * Get the technician the repair task is assigned to.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function technician(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'technician_id');
+    }
+
+    /**
      * Get the status changes shown on the report's progress timeline.
      *
      * @return HasMany<ReportStatusHistory, $this>
@@ -98,6 +118,50 @@ class Report extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(ReportStatusHistory::class);
+    }
+
+    public function reportNotifications(): HasMany
+    {
+        return $this->hasMany(ReportNotification::class, 'report_id');
+    }
+
+    /**
+     * Get all technician assignments for this report.
+     *
+     * @return HasMany<ReportAssignment, $this>
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(ReportAssignment::class)->latest('assigned_at');
+    }
+
+    /**
+     * Get the currently active technician assignment for this report.
+     *
+     * @return HasOne<ReportAssignment, $this>
+     */
+    public function activeAssignment(): HasOne
+    {
+        return $this->hasOne(ReportAssignment::class)
+            ->where('status', ReportAssignment::STATUS_ACTIVE)
+            ->latestOfMany('id');
+    }
+
+    /**
+     * Get the resident feedback and reopen requests for the report.
+     *
+     * @return HasMany<Feedback, $this>
+     */
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(Feedback::class);
+    }
+
+    public const VERIFICATION_STATUSES = [ReportStatus::Pending->value, 'New', ReportStatus::Reopened->value];
+
+    public function canBeVerified(): bool
+    {
+        return $this->isAwaitingVerification() || $this->status === ReportStatus::Reopened;
     }
 
     /**
@@ -108,5 +172,25 @@ class Report extends Model
         $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
 
         return $status === ReportStatus::Pending->value || $status === 'New';
+    }
+
+    /**
+     * Determine whether the repair is currently being handled by the technician.
+     */
+    public function isInProgress(): bool
+    {
+        $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
+
+        return $status === ReportStatus::InProgress->value;
+    }
+
+    /**
+     * Determine whether the technician has finished the repair.
+     */
+    public function isCompleted(): bool
+    {
+        $status = $this->status instanceof ReportStatus ? $this->status->value : $this->status;
+
+        return in_array($status, [ReportStatus::Completed->value, ReportStatus::Closed->value], true);
     }
 }
