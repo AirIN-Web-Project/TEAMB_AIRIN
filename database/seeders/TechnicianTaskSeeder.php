@@ -2,63 +2,122 @@
 
 namespace Database\Seeders;
 
-use App\Enums\ReportStatus;
 use App\Models\IssueCategory;
 use App\Models\Region;
 use App\Models\Report;
+use App\Models\ReportStatusHistory;
+use App\Models\Task;
+use App\Models\Technician;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
-/**
- * Demo data for PBI-32 to PBI-34: a technician with repair tasks in progress.
- */
 class TechnicianTaskSeeder extends Seeder
 {
     public function run(): void
     {
-        $technician = User::firstOrCreate(
-            ['email' => 'andi@airin.test'],
+        $region = Region::first() ?? Region::create([
+            'code' => 'CLD-01-0302',
+            'name' => 'RT 03/RW 02',
+            'level' => 'neighborhood_unit',
+        ]);
+
+        $category = IssueCategory::first() ?? IssueCategory::create([
+            'name' => 'Smelly water',
+            'description' => 'Unusual odor in received water',
+            'default_priority' => 'urgent',
+            'target_hours' => 6,
+            'is_active' => true,
+        ]);
+
+        $resident = User::where('role', 'resident')->first() ?? User::create([
+            'name' => 'Rudi Hartono',
+            'email' => 'rudi.warga@airin.id',
+            'phone' => '081234562741',
+            'password' => Hash::make('password'),
+            'role' => 'resident',
+            'region_id' => $region->id,
+            'is_active' => true,
+        ]);
+
+        $officer = User::where('role', 'officer')->first() ?? User::create([
+            'name' => 'Budi Santoso',
+            'email' => 'budi.officer@airin.id',
+            'password' => Hash::make('password'),
+            'role' => 'officer',
+            'is_active' => true,
+        ]);
+
+        $techUser = User::firstOrCreate(
+            ['email' => 'andi.teknisi@airin.id'],
             [
-                'name' => 'Andi',
+                'name' => 'Andi Saputra',
                 'password' => Hash::make('password'),
                 'role' => 'technician',
                 'is_active' => true,
-                'email_verified_at' => now(),
             ]
         );
 
-        $resident = User::where('role', 'resident')->first()
-            ?? User::factory()->create(['role' => 'resident']);
+        $technician = Technician::firstOrCreate(
+            ['user_id' => $techUser->id],
+            [
+                'name' => 'Andi Saputra',
+                'email' => 'andi.teknisi@airin.id',
+                'region_id' => $region->id,
+                'is_active' => true,
+                'is_available' => true,
+                'availability' => 'available',
+                'max_active_tasks' => 3,
+            ]
+        );
 
-        $region = Region::where('code', 'CLD-01-0302')->first() ?? Region::first();
+        // $technician = Technician::firstOrCreate(
+        //     ['user_id' => $techUser->id],
+        //     [
+        //         'region_id' => $region->id,
+        //         'availability' => 'available',
+        //         'max_active_tasks' => 3,
+        //     ]
+        // );
 
-        $tasks = [
-            ['AIR-261011-018', 'Pipe leak', 'Pipe leak', 'urgent', 'Water has been seeping from the pipe joint in front of the house since this morning.'],
-            ['AIR-261011-021', 'Turbid water', 'Turbid water', 'medium', 'The water coming out of the tap is brownish.'],
+        $samples = [
+            ['ticket' => 'AIR-261010-021', 'status' => 'assigned', 'priority' => 'urgent', 'hours' => 3],
+            ['ticket' => 'AIR-261008-012', 'status' => 'in_progress', 'priority' => 'medium', 'hours' => 17],
+            ['ticket' => 'AIR-260928-021', 'status' => 'completed', 'priority' => 'high', 'hours' => -24],
         ];
 
-        foreach ($tasks as [$ticket, $categoryName, $title, $priority, $description]) {
-            $category = IssueCategory::where('name', $categoryName)->first() ?? IssueCategory::first();
-
-            Report::updateOrCreate(
-                ['ticket_number' => $ticket],
+        foreach ($samples as $sample) {
+            $report = Report::firstOrCreate(
+                ['ticket_number' => $sample['ticket']],
                 [
                     'resident_id' => $resident->id,
                     'region_id' => $region->id,
                     'category_id' => $category->id,
-                    'title' => $title,
-                    'description' => $description,
-                    'address' => 'Jl. Sukamaju No. 12',
-                    'priority' => $priority,
-                    'status' => ReportStatus::InProgress->value,
-                    'technician_id' => $technician->id,
-                    'repair_notes' => null,
-                    'repair_photo_path' => null,
-                    'repair_photo_name' => null,
-                    'completed_at' => null,
-                    'postpone_reason' => null,
-                    'postponed_at' => null,
+                    'description' => 'Tap water smells rusty and slightly fishy since yesterday afternoon.',
+                    'address' => 'Jl. Kenanga No. 5, RT 01/RW 04, Sukamaju',
+                    'priority' => $sample['priority'],
+                    'status' => $sample['status'],
+                ]
+            );
+
+            ReportStatusHistory::firstOrCreate(
+                ['report_id' => $report->id, 'to_status' => 'pending'],
+                ['changed_by' => $resident->id, 'from_status' => null, 'note' => 'Report submitted']
+            );
+
+            ReportStatusHistory::firstOrCreate(
+                ['report_id' => $report->id, 'to_status' => 'assigned'],
+                ['changed_by' => $officer->id, 'from_status' => 'accepted', 'note' => 'Assigned to technician']
+            );
+
+            Task::firstOrCreate(
+                ['report_id' => $report->id, 'technician_id' => $technician->id],
+                [
+                    'assigned_by' => $officer->id,
+                    'deadline' => now()->addHours($sample['hours']),
+                    'status' => $sample['status'],
+                    'started_at' => in_array($sample['status'], ['in_progress', 'completed']) ? now()->subHours(2) : null,
+                    'finished_at' => $sample['status'] === 'completed' ? now()->subHour() : null,
                 ]
             );
         }

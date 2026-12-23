@@ -11,6 +11,7 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\ResidentAnnouncementController;
 use App\Http\Controllers\TechnicianController;
+use App\Http\Controllers\TechnicianTaskController;
 use App\Livewire\ReportVerificationDetails;
 use App\Livewire\ReportVerificationQueue;
 use App\Livewire\TechnicianAssignmentManage;
@@ -171,4 +172,22 @@ Route::middleware(['auth', 'role:officer'])
         // Resident feedback list (PBI-40)
         Route::livewire('/feedback', 'pages::officer.feedback.index')
             ->name('feedback.index');
+    });
+
+// Technician: View Assigned Tasks, Details, Photo & Mark In Progress (PBI-29 to PBI-31)
+Route::middleware(['auth', 'role:technician'])
+    ->prefix('technician')
+    ->name('technician.')
+    ->group(function () {
+        Route::get('/tasks', [TechnicianTaskController::class, 'index'])
+            ->name('tasks.index');
+
+        Route::get('/tasks/{task}', [TechnicianTaskController::class, 'show'])
+            ->name('tasks.show');
+
+        Route::get('/tasks/{task}/photo', [TechnicianTaskController::class, 'photo'])
+            ->name('tasks.photo');
+
+        Route::patch('/tasks/{task}/start', [TechnicianTaskController::class, 'start'])
+            ->name('tasks.start');
     });

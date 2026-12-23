@@ -12,11 +12,12 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* ── Reset ── */
-        *, *::before, *::after { box-sizing: border-box; }
+        @layer base {
+            *, *::before, *::after { box-sizing: border-box; }
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -114,6 +115,21 @@
         }
         .ai-user-name { font-size: .82rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .ai-user-role { font-size: .72rem; color: rgba(255,255,255,.45); }
+        .ai-logout-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,.45);
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background .14s, color .14s;
+        }
+        .ai-logout-btn:hover { background: rgba(255,255,255,.08); color: #fff; }
+        .ai-logout-btn svg { width: 16px; height: 16px; }
 
         /* ─────────────────────────────────────────
            Main wrapper
@@ -266,7 +282,7 @@
                 Dashboard
             </a>
 
-            @if (Route::has('reports.index'))
+            @if (Route::has('reports.index') && auth()->user()?->role === 'resident')
             <a href="{{ route('reports.index') }}"
                class="ai-nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -308,7 +324,7 @@
             </a>
         </nav>
 
-        {{-- Signed-in user info --}}
+        {{-- Signed-in user info & Logout --}}
         @auth
             <div class="ai-user">
                 <div class="ai-avatar">{{ auth()->user()->initials() }}</div>
@@ -316,6 +332,16 @@
                     <div class="ai-user-name">{{ auth()->user()->name }}</div>
                     <div class="ai-user-role">{{ ucfirst(auth()->user()->role) }}</div>
                 </div>
+                <form action="{{ route('logout') }}" method="POST">
+                    @csrf
+                    <button type="submit" class="ai-logout-btn" title="Logout" aria-label="Logout">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                    </button>
+                </form>
             </div>
         @endauth
     </aside>

@@ -63,29 +63,49 @@ class Region extends Model
         return $this->hasMany(Technician::class);
     }
 
-    // Helper for Indonesian UI badge/label
+    // Helper for English UI badge/label
     public function getLevelLabelAttribute(): string
     {
         return match ($this->level) {
-            'district' => 'Kecamatan',
-            'sub_district' => 'Kelurahan',
+            'district' => 'District',
+            'sub_district' => 'Sub-district',
             'neighborhood_unit' => 'RT/RW',
-            default => (string) $this->level,
+            default => $this->level ? ucfirst(str_replace('_', ' ', (string) $this->level)) : 'Unspecified',
         };
     }
 
     // PBI-04: Check if region has children or is referenced by reports/users/technicians/announcements
     public function isUsed(): bool
     {
-        if ($this->children()->exists() || $this->users()->exists()) {
+        $hasChildren = array_key_exists('children_count', $this->attributes)
+            ? (int) $this->attributes['children_count'] > 0
+            : $this->children()->exists();
+
+        if ($hasChildren) {
             return true;
         }
 
-        if (Schema::hasTable('reports') && DB::table('reports')->where('region_id', $this->id)->exists()) {
+        $hasUsers = array_key_exists('users_count', $this->attributes)
+            ? (int) $this->attributes['users_count'] > 0
+            : $this->users()->exists();
+
+        if ($hasUsers) {
             return true;
         }
 
-        if (Schema::hasTable('technicians') && DB::table('technicians')->where('region_id', $this->id)->exists()) {
+        $hasReports = array_key_exists('reports_count', $this->attributes)
+            ? (int) $this->attributes['reports_count'] > 0
+            : (Schema::hasTable('reports') && DB::table('reports')->where('region_id', $this->id)->exists());
+
+        if ($hasReports) {
+            return true;
+        }
+
+        $hasTechnicians = array_key_exists('technicians_count', $this->attributes)
+            ? (int) $this->attributes['technicians_count'] > 0
+            : (Schema::hasTable('technicians') && DB::table('technicians')->where('region_id', $this->id)->exists());
+
+        if ($hasTechnicians) {
             return true;
         }
 
@@ -96,9 +116,13 @@ class Region extends Model
         return false;
     }
 
-    // Menghitung jumlah laporan jika tabel reports sudah ada
+    // Get the number of reports referencing this region (reusing eager-loaded counts when available)
     public function getReportsCountAttribute(): int
     {
+        if (array_key_exists('reports_count', $this->attributes)) {
+            return (int) $this->attributes['reports_count'];
+        }
+
         if (Schema::hasTable('reports')) {
             return DB::table('reports')->where('region_id', $this->id)->count();
         }

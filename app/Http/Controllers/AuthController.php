@@ -26,7 +26,7 @@ class AuthController extends Controller
 
         if ($user && ! $user->is_active) {
             return back()->withErrors([
-                'email' => 'Akun Anda telah dinonaktifkan. Hubungi admin.',
+                'email' => 'Your account has been deactivated. Please contact an administrator.',
             ])->onlyInput('email');
         }
 
@@ -35,14 +35,14 @@ class AuthController extends Controller
 
             return match (Auth::user()->role) {
                 'admin' => redirect()->route('admin.regions.index'),
-                'officer' => redirect('/officer/dashboard'),
+                'officer' => redirect()->route('officer.reports.index'),
                 'technician' => redirect('/technician/tasks'),
                 default => redirect('/resident/home'),
             };
         }
 
         return back()->withErrors([
-            'email' => 'Email atau kata sandi tidak sesuai.',
+            'email' => 'The email or password is incorrect.',
         ])->onlyInput('email');
     }
 
@@ -73,7 +73,7 @@ class AuthController extends Controller
             'is_active' => true,
         ]);
 
-        return redirect()->route('login')->with('success', 'Registrasi berhasil! Silakan masuk.');
+        return redirect()->route('login')->with('success', 'Registration successful! Please sign in.');
     }
 
     public function logout(Request $request)

@@ -12,7 +12,8 @@ class RegionController extends Controller
     // PBI-02: View and search/filter hierarchical regions
     public function index(Request $request)
     {
-        $query = Region::with(['parent.parent', 'children']);
+        $query = Region::with(['parent.parent'])
+            ->withCount(['children', 'users', 'reports', 'technicians']);
 
         if ($request->filled('search')) {
             $search = $request->search;
@@ -56,13 +57,13 @@ class RegionController extends Controller
 
         return redirect()
             ->route('admin.regions.index')
-            ->with('success', 'Wilayah berhasil ditambahkan.');
+            ->with('success', 'Region added successfully.');
     }
 
     // PBI-03: Show edit region form
     public function edit(Region $region)
     {
-        $region->load(['parent', 'children']);
+        $region->load('parent')->loadCount(['children', 'users', 'reports', 'technicians']);
         $isLocked = $region->isUsed();
 
         $districts = Region::where('level', 'district')
@@ -97,7 +98,7 @@ class RegionController extends Controller
 
         return redirect()
             ->route('admin.regions.index')
-            ->with('success', 'Data wilayah berhasil diperbarui.');
+            ->with('success', 'Region updated successfully.');
     }
 
     // PBI-04: Delete region (rejected if used by reports, children, technicians, or announcements)
@@ -106,14 +107,14 @@ class RegionController extends Controller
         if ($region->isUsed()) {
             return redirect()
                 ->route('admin.regions.index')
-                ->with('error', "Wilayah {$region->name} tidak dapat dihapus karena sudah digunakan atau memiliki subwilayah.");
+                ->with('error', "Region {$region->name} cannot be deleted because it is still in use or has sub-regions.");
         }
 
         $region->delete();
 
         return redirect()
             ->route('admin.regions.index')
-            ->with('success', "Wilayah {$region->name} berhasil dihapus.");
+            ->with('success', "Region {$region->name} deleted successfully.");
     }
 
     // Shared hierarchy & uniqueness validation
@@ -144,9 +145,9 @@ class RegionController extends Controller
                     ->ignore($ignoreId),
             ],
         ], [
-            'name.unique' => 'Nama wilayah sudah ada di bawah wilayah induk yang sama.',
-            'code.unique' => 'Kode wilayah sudah digunakan.',
-            'parent_id.required' => 'Wilayah induk wajib dipilih untuk tingkat Kelurahan atau RT/RW.',
+            'name.unique' => 'A region with this name already exists under the same parent region.',
+            'code.unique' => 'This region code is already in use.',
+            'parent_id.required' => 'A parent region is required for Sub-district or RT/RW levels.',
         ]);
 
         // Enforce strict hierarchy level matching
@@ -155,7 +156,7 @@ class RegionController extends Controller
             $expectedParentLevel = $validated['level'] === 'sub_district' ? 'district' : 'sub_district';
 
             if ($parent->level !== $expectedParentLevel) {
-                abort(422, 'Tingkat wilayah induk tidak sesuai hierarki.');
+                abort(422, 'The selected parent region level does not match the required hierarchy.');
             }
         }
 

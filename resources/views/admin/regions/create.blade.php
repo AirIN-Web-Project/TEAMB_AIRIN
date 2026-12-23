@@ -59,8 +59,8 @@
                         </label>
                         <select id="level" name="level" required
                                 class="w-full rounded-lg border border-slate-200 px-3.5 py-2.5 text-xs text-slate-800 bg-white focus:border-[#2563EB] focus:outline-none">
-                            <option value="district" @selected(old('level') === 'district')>District (Kecamatan)</option>
-                            <option value="sub_district" @selected(old('level') === 'sub_district')>Sub-district (Kelurahan)</option>
+                            <option value="district" @selected(old('level') === 'district')>District</option>
+                            <option value="sub_district" @selected(old('level') === 'sub_district')>Sub-district</option>
                             <option value="neighborhood_unit" @selected(old('level', 'neighborhood_unit') === 'neighborhood_unit')>RT/RW (Neighborhood Unit)</option>
                         </select>
                     </div>
@@ -138,7 +138,7 @@
     const districts = @json($districts->map(fn($d) => ['id' => $d->id, 'label' => "{$d->name} ({$d->code})", 'chain' => $d->name]));
     const subDistricts = @json($subDistricts->map(fn($s) => [
         'id' => $s->id,
-        'label' => "{$s->name} (Kel. " . ($s->parent->name ?? '') . ")",
+        'label' => "{$s->name}" . ($s->parent ? " (District: {$s->parent->name})" : ''),
         'chain' => ($s->parent ? $s->parent->name . ' > ' : '') . $s->name
     ]));
     const oldParentId = "{{ old('parent_id') }}";

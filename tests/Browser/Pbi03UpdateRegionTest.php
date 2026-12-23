@@ -27,7 +27,7 @@ class Pbi03UpdateRegionTest extends DuskTestCase
                 ->type('name', 'Wilayah Baru Updated')
                 ->press('Save Changes')
                 ->waitForLocation('/admin/regions')
-                ->assertSee('Data wilayah berhasil diperbarui.')
+                ->assertSee('Region updated successfully.')
                 ->assertSee('Wilayah Baru Updated');
         });
 
@@ -51,7 +51,7 @@ class Pbi03UpdateRegionTest extends DuskTestCase
                 ->type('code', 'CLD') // Kode milik Cilodong
                 ->press('Save Changes')
                 ->assertPathIs("/admin/regions/{$region->id}/edit")
-                ->assertSee('Kode wilayah sudah digunakan.');
+                ->assertSee('This region code is already in use.');
         });
 
         $region->delete();

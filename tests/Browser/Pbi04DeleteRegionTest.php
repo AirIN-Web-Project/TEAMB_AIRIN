@@ -30,7 +30,7 @@ class Pbi04DeleteRegionTest extends DuskTestCase
                         ->press('Yes, delete region');
                 })
                 ->waitForLocation('/admin/regions')
-                ->assertSee('Wilayah Wilayah Siap Hapus berhasil dihapus.');
+                ->assertSee('Region Wilayah Siap Hapus deleted successfully.');
         });
     }
 

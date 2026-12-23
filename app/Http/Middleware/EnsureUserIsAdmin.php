@@ -19,6 +19,14 @@ class EnsureUserIsAdmin
             return redirect()->route('login');
         }
 
+        if (isset($request->user()->is_active) && ! $request->user()->is_active) {
+            auth()->logout();
+
+            return redirect()->route('login')->withErrors([
+                'email' => 'Your account has been deactivated.',
+            ]);
+        }
+
         $isAdmin = method_exists($request->user(), 'isAdmin')
             ? $request->user()->isAdmin()
             : $request->user()->role === 'admin';
