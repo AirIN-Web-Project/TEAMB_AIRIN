@@ -13,14 +13,11 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class TechnicianTaskController extends Controller
 {
-    /**
-     * PBI-29: Display the list of tasks assigned to the authenticated technician.
-     */
     public function index(Request $request)
     {
         $technician = Auth::user()->technician;
 
-        abort_if(!$technician, 403, 'Technician profile not found for this account.');
+        abort_if(! $technician, 403, 'Technician profile not found for this account.');
 
         $query = Task::with(['report.region.parent', 'report.category'])
             ->where('technician_id', $technician->id);
@@ -63,14 +60,11 @@ class TechnicianTaskController extends Controller
         ]);
     }
 
-    /**
-     * PBI-30: Display task details including status history and reporter contact.
-     */
     public function show(Task $task)
     {
         $technician = Auth::user()->technician;
 
-        abort_if(!$technician, 403, 'Technician profile not found for this account.');
+        abort_if(! $technician, 403, 'Technician profile not found for this account.');
 
         if ($task->technician_id !== $technician->id || $task->status === 'cancelled') {
             return redirect()
@@ -96,11 +90,6 @@ class TechnicianTaskController extends Controller
         ]);
     }
 
-    /**
-     * Inspect real photo metadata from storage without hardcoding size or type.
-     *
-     * @return array{filename: string, extension: string, size: string, exists: bool}|null
-     */
     private function resolvePhotoMetadata(?string $path): ?array
     {
         if (! $path) {
@@ -126,9 +115,6 @@ class TechnicianTaskController extends Controller
         ];
     }
 
-    /**
-     * Serve the resident's report photo securely to the assigned technician (NFR-07).
-     */
     public function photo(Task $task): StreamedResponse
     {
         $technician = Auth::user()->technician;
@@ -150,23 +136,18 @@ class TechnicianTaskController extends Controller
         abort(404);
     }
 
-    /**
-     * PBI-31: Mark an assigned task as "in_progress".
-     */
     public function start(Task $task)
     {
         $technician = Auth::user()->technician;
 
-        abort_if(!$technician, 403, 'Technician profile not found for this account.');
+        abort_if(! $technician, 403, 'Technician profile not found for this account.');
 
-        // Ensure the task belongs to the authenticated technician
         if ($task->technician_id !== $technician->id || $task->status === 'cancelled') {
             return redirect()
                 ->route('technician.tasks.index')
                 ->with('error', 'This task is no longer assigned to you.');
         }
 
-        // Only assigned tasks can be marked as in progress
         if ($task->status !== 'assigned') {
             return redirect()
                 ->route('technician.tasks.show', $task)

@@ -17,7 +17,6 @@
 @section('content')
     <div class="bg-[#F5F7FB] -mx-6 -my-6 px-8 py-7 min-h-[calc(100vh-73px)]">
         <div class="max-w-7xl mx-auto space-y-6">
-            {{-- Section Header & Active Task Badge --}}
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                 <div>
                     <p class="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">FEATURE 8 / TECHNICIAN</p>
@@ -31,7 +30,6 @@
                 </span>
             </div>
 
-            {{-- Filter Card --}}
             <form method="GET" action="{{ route('technician.tasks.index') }}"
                   class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
                 <div class="flex flex-col lg:flex-row lg:items-end gap-4">
@@ -85,7 +83,6 @@
                 </div>
             </form>
 
-            {{-- Task List Table --}}
             <div class="bg-white rounded-2xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
                 <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                     <h3 class="text-[15px] font-bold text-slate-900">Task list</h3>
@@ -195,7 +192,6 @@
                     </table>
                 </div>
 
-                {{-- Table Footer Summary --}}
                 <div class="px-6 py-4 border-t border-slate-100 bg-white flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs text-slate-500">
                     <span>
                         Showing {{ $tasks->firstItem() ?? 0 }}&ndash;{{ $tasks->lastItem() ?? 0 }} of {{ $tasks->total() }} {{ Str::plural('task', $tasks->total()) }}
@@ -209,7 +205,6 @@
                 </div>
             </div>
 
-            {{-- Bottom Helper Note --}}
             <p class="text-xs text-slate-400">
                 Active tasks = Assigned or In progress. While the limit is reached, officers cannot assign new tasks to you.
             </p>

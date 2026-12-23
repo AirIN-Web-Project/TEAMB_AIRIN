@@ -9,10 +9,10 @@ return new class extends Migration
 {
     public function up(): void
     {
-        if (!Schema::hasColumn('regions', 'province')) {
-        Schema::table('regions', function (Blueprint $table) {
-            $table->string('province')->default('Lainnya')->after('name');
-        });
+        if (! Schema::hasColumn('regions', 'province')) {
+            Schema::table('regions', function (Blueprint $table) {
+                $table->string('province')->default('Lainnya')->after('name');
+            });
         }
 
         if (Schema::hasColumn('regions', 'code')) {

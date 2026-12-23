@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Models\Task;
 use App\Models\Technician;
 use App\Models\User;
+use Database\Seeders\TechnicianTaskSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Dusk\Browser;
@@ -20,7 +21,7 @@ class PBI29_ViewAssignedTasksList extends DuskTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\TechnicianTaskSeeder::class);
+        $this->seed(TechnicianTaskSeeder::class);
     }
 
     public function test_technician_can_view_assigned_tasks_list(): void

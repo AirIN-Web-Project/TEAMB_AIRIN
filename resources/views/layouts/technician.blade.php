@@ -9,10 +9,10 @@
 </head>
 <body class="bg-[#F5F7FB] text-slate-800 antialiased font-sans" style="background-color: #F5F7FB;">
     <div class="min-h-screen flex">
-        {{-- Technician Sidebar --}}
+
         <aside class="w-60 bg-[#0B1528] text-white flex flex-col justify-between shrink-0" style="width: 240px; background-color: #0B1528;">
             <div>
-                {{-- Brand Logo --}}
+
                 <div class="flex items-center gap-3 border-b border-slate-700/40" style="padding: 20px 20px; border-bottom: 1px solid rgba(255,255,255,0.08);">
                     <div class="w-8 h-8 rounded-full bg-[#2563EB] flex items-center justify-center font-bold text-white text-sm shadow-xs" style="width: 32px; height: 32px; background-color: #2563EB;">
                         A
@@ -20,7 +20,7 @@
                     <span class="font-bold text-base tracking-tight text-white">AirIN</span>
                 </div>
 
-                {{-- Navigation --}}
+
                 <div style="padding: 24px 16px;">
                     <p class="px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400/70 mb-3" style="padding: 0 12px; margin-bottom: 12px;">
                         TECHNICIAN MENU
@@ -43,7 +43,7 @@
                 </div>
             </div>
 
-            {{-- Technician Profile Footer --}}
+
             @php
                 $techRegion = Auth::user()->technician?->region;
                 $techAreaLabel = $techRegion?->parent?->parent?->name
@@ -77,7 +77,6 @@
             </div>
         </aside>
 
-        {{-- Main Area --}}
         <div class="flex-1 flex flex-col min-w-0" style="background-color: #F5F7FB;">
             <header class="bg-white border-b border-slate-200/80 flex items-center justify-between gap-4 sticky top-0 z-30" style="padding: 16px 32px; border-bottom: 1px solid #E2E8F0;">
                 <div class="min-w-0">

@@ -6,11 +6,11 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\ReportPhotoController;
 use App\Http\Controllers\TechnicianController;
+use App\Http\Controllers\TechnicianTaskController;
 use App\Livewire\ReportVerificationDetails;
 use App\Livewire\ReportVerificationQueue;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\TechnicianTaskController;
 
 Route::get('/', fn () => redirect()->route('login'))->name('home');
 

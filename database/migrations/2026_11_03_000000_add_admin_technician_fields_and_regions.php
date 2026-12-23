@@ -14,16 +14,16 @@ return new class extends Migration
             return;
         }
 
-        if (!Schema::hasTable('regions')) {
-        Schema::create('regions', function (Blueprint $table) {
-            $table->id();
-            $table->string('name')->unique();
-            $table->timestamps();
-        });
+        if (! Schema::hasTable('regions')) {
+            Schema::create('regions', function (Blueprint $table) {
+                $table->id();
+                $table->string('name')->unique();
+                $table->timestamps();
+            });
         }
 
         $now = now();
-        if (!Schema::hasColumn('regions', 'code')) {
+        if (! Schema::hasColumn('regions', 'code')) {
             DB::table('regions')->insert([
                 ['name' => 'North Region', 'created_at' => $now, 'updated_at' => $now],
                 ['name' => 'Central Region', 'created_at' => $now, 'updated_at' => $now],

@@ -24,7 +24,6 @@
                 </button>
             </form>
         @elseif($task->status === 'in_progress')
-            {{-- Handoff to PBI-32 (Task Completion) --}}
             @if(Route::has('technician.tasks.complete'))
                 <a href="{{ route('technician.tasks.complete', $task) }}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
@@ -75,7 +74,6 @@
         $startedWib = $task->started_at?->timezone('Asia/Jakarta');
         $finishedWib = $task->finished_at?->timezone('Asia/Jakarta');
 
-        // Mask resident phone number (NFR-07: e.g. 0812-****-2741)
         $rawPhone = $task->report->resident->phone ?? null;
         $maskedPhone = $rawPhone && strlen($rawPhone) >= 8
             ? substr($rawPhone, 0, 4) . '-****-' . substr($rawPhone, -4)
@@ -107,7 +105,6 @@
     @endphp
 
     <div class="max-w-7xl mx-auto space-y-5">
-        {{-- Page Title & Status Badge --}}
         <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
             <div>
                 <p class="text-[11px] font-bold uppercase tracking-wider text-[#2563EB]">FEATURE 8 / TECHNICIAN</p>
@@ -132,7 +129,6 @@
             </span>
         </div>
 
-        {{-- Status Banner --}}
         @if($task->status === 'assigned')
             <div class="rounded-xl border border-amber-200 bg-amber-50/80 px-5 py-3.5 flex items-start gap-3">
                 <svg class="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -186,9 +182,7 @@
             </div>
         @endif
 
-        {{-- Two-Column Grid --}}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            {{-- Left Column: Task Information --}}
             <div class="lg:col-span-8 bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-4">
                     <h3 class="text-base font-bold text-slate-900">Task information</h3>
@@ -227,7 +221,6 @@
                     </div>
                 @endif
 
-                {{-- Resident Photo --}}
                 <div class="text-xs">
                     <p class="text-slate-400 mb-2">Photo from resident</p>
                     @if($task->report->photo_path && $photoMeta)
@@ -271,7 +264,6 @@
                     @endif
                 </div>
 
-                {{-- Card Footer Action Buttons --}}
                 @if(in_array($task->status, ['assigned', 'in_progress']))
                     <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center gap-3">
                         @if($task->status === 'assigned')
@@ -329,7 +321,6 @@
                 @endif
             </div>
 
-            {{-- Right Column: Task Progress (5-Step Timeline) & Reporter Contact --}}
             <div class="lg:col-span-4 bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
                 <div>
                     <h3 class="text-base font-bold text-slate-900">Task progress</h3>
@@ -340,7 +331,6 @@
                 </div>
 
                 <ul class="space-y-4 text-xs">
-                    {{-- 1. Report submitted --}}
                     <li class="flex items-start gap-3">
                         <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -355,7 +345,6 @@
                         </div>
                     </li>
 
-                    {{-- 2. Accepted --}}
                     <li class="flex items-start gap-3">
                         <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -370,7 +359,6 @@
                         </div>
                     </li>
 
-                    {{-- 3. Assigned to you --}}
                     <li class="flex items-start gap-3">
                         <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -385,7 +373,6 @@
                         </div>
                     </li>
 
-                    {{-- 4. Work started --}}
                     <li class="flex items-start gap-3">
                         @if($isStarted)
                             <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -412,7 +399,6 @@
                         @endif
                     </li>
 
-                    {{-- 5. Repair completed / postponed --}}
                     <li class="flex items-start gap-3">
                         @if($task->status === 'completed')
                             <span class="w-5 h-5 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
@@ -450,7 +436,6 @@
                     </li>
                 </ul>
 
-                {{-- Reporter Contact (NFR-07) --}}
                 <div class="pt-4 border-t border-slate-100">
                     <div class="rounded-xl bg-[#F5F7FB] border border-slate-100 p-4 text-xs">
                         <p class="text-slate-400 font-medium">Reporter contact</p>
@@ -463,7 +448,6 @@
             </div>
         </div>
 
-        {{-- Bottom Privacy Note --}}
         <p class="text-xs text-slate-400">
             Resident address and contact details are visible only to assigned officers and technicians.
         </p>

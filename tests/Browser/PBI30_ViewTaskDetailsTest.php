@@ -8,6 +8,7 @@ use App\Models\Report;
 use App\Models\Task;
 use App\Models\Technician;
 use App\Models\User;
+use Database\Seeders\TechnicianTaskSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Support\Facades\Hash;
 use Laravel\Dusk\Browser;
@@ -20,7 +21,7 @@ class PBI30_ViewTaskDetailsTest extends DuskTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\TechnicianTaskSeeder::class);
+        $this->seed(TechnicianTaskSeeder::class);
     }
 
     public function test_technician_can_view_task_details(): void
@@ -90,7 +91,7 @@ class PBI30_ViewTaskDetailsTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($andiUser, $otherTask) {
             $browser->loginAs($andiUser)
-                ->visit('/technician/tasks/' . $otherTask->id)
+                ->visit('/technician/tasks/'.$otherTask->id)
                 ->assertPathIs('/technician/tasks')
                 ->assertSee('This task is no longer assigned to you.')
                 ->screenshot('pbi30-unauthorized-task-details-negative');

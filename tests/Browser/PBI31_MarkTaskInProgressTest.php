@@ -4,6 +4,7 @@ namespace Tests\Browser;
 
 use App\Models\Task;
 use App\Models\User;
+use Database\Seeders\TechnicianTaskSeeder;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Laravel\Dusk\Browser;
 use Tests\DuskTestCase;
@@ -15,12 +16,10 @@ class PBI31_MarkTaskInProgressTest extends DuskTestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->seed(\Database\Seeders\TechnicianTaskSeeder::class);
+        $this->seed(TechnicianTaskSeeder::class);
     }
 
-    /**
-     * Positive Test: Technician can mark an assigned task as in progress.
-     */
+
     public function test_technician_can_mark_assigned_task_as_in_progress(): void
     {
         $technicianUser = User::where('email', 'andi.teknisi@airin.id')->first();
@@ -28,10 +27,10 @@ class PBI31_MarkTaskInProgressTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($technicianUser, $task) {
             $browser->loginAs($technicianUser)
-                ->visit('/technician/tasks/' . $task->id)
+                ->visit('/technician/tasks/'.$task->id)
                 ->assertSee('Assigned')
                 ->press('Start task')
-                ->assertPathIs('/technician/tasks/' . $task->id)
+                ->assertPathIs('/technician/tasks/'.$task->id)
                 ->assertSee('Task marked as in progress')
                 ->assertSee('In progress')
                 ->assertSee('Started by you')
@@ -55,9 +54,7 @@ class PBI31_MarkTaskInProgressTest extends DuskTestCase
         ]);
     }
 
-    /**
-     * Negative Test: Start task button is not shown for a task already in progress.
-     */
+   
     public function test_start_task_button_hidden_when_already_in_progress(): void
     {
         $technicianUser = User::where('email', 'andi.teknisi@airin.id')->first();
@@ -65,7 +62,7 @@ class PBI31_MarkTaskInProgressTest extends DuskTestCase
 
         $this->browse(function (Browser $browser) use ($technicianUser, $task) {
             $browser->loginAs($technicianUser)
-                ->visit('/technician/tasks/' . $task->id)
+                ->visit('/technician/tasks/'.$task->id)
                 ->assertSee('In progress')
                 ->assertDontSee('Start task')
                 ->screenshot('pbi31-already-in-progress-negative');
