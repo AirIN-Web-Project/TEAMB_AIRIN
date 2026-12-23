@@ -54,8 +54,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 // Resident: Home, Report History & Details (PBI-17 to PBI-20)
 Route::middleware(['auth', 'role:resident'])->group(function () {
     Route::livewire('resident/home', 'pages::resident.home')->name('resident.home');
+    Route::livewire('notifications', 'pages::notifications.index')->name('notifications.index');
     Route::livewire('reports/create', 'pages::reports.create')->name('reports.create');
     Route::livewire('reports', 'pages::reports.index')->name('reports.index');
+    Route::livewire('reports/{report}/timeline', 'pages::reports.timeline')->name('reports.timeline');
     Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
     Route::livewire('reports/{report}/edit', 'pages::reports.edit')->name('reports.edit');
     Route::get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');

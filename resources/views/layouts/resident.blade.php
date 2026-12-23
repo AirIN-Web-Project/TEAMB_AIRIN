@@ -24,6 +24,7 @@
                 </div>
 
                 <nav class="flex-1 space-y-1 px-3">
+                    <a href="{{ route('reports.create') }}" class="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] {{ request()->routeIs('reports.create') ? 'bg-[#315ef2] font-semibold text-white' : 'text-[#aab4c8] transition hover:bg-white/[0.06] hover:text-white' }}">
                     @php
                         $createReportActive = request()->routeIs('reports.create');
                         $reportHistoryActive = request()->routeIs('reports.index', 'reports.show', 'reports.edit', 'reports.photo');
@@ -40,6 +41,12 @@
                             <path d="M12 8v8M8 12h8"/>
                         </svg>
                         Create Report
+                        @if (request()->routeIs('reports.create'))
+                            <span class="ml-auto size-1.5 rounded-full bg-white/70"></span>
+                        @endif
+                    </a>
+
+                    <a href="{{ route('reports.index') }}" class="flex items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] {{ request()->routeIs('reports.index') || request()->routeIs('reports.show') || request()->routeIs('reports.timeline') || request()->routeIs('reports.edit') ? 'bg-[#315ef2] font-semibold text-white' : 'text-[#aab4c8] transition hover:bg-white/[0.06] hover:text-white' }}">
                         @if($createReportActive)<span class="ml-auto size-1.5 rounded-full bg-white/70"></span>@endif
                     </a>
 
@@ -60,12 +67,15 @@
                         @if($announcementsActive)<span class="ml-auto size-1.5 rounded-full bg-white/70"></span>@endif
                     </a>
 
+                    <a href="{{ route('notifications.index') }}" class="{{ request()->routeIs('notifications.*') ? 'flex' : 'flex' }} items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] {{ request()->routeIs('notifications.*') ? 'bg-[#315ef2] text-white' : 'text-[#aab4c8] hover:bg-white/[0.06] hover:text-white' }}">
                     <span @if($notificationsActive) aria-current="page" @endif class="flex cursor-default items-center gap-2.5 rounded-md px-2.5 py-2.5 text-[12px] transition {{ $notificationsActive ? $activeNavClasses : 'text-[#aab4c8]' }}">
                         <svg class="size-4 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <path d="M15 17h5l-1.4-1.4A2 2 0 0 1 18 14.2V11a6 6 0 1 0-12 0v3.2a2 2 0 0 1-.6 1.4L4 17h5"/>
                             <path d="M9 17a3 3 0 0 0 6 0"/>
                         </svg>
                         Notifications
+                        <livewire:pages::notifications.sidebar-count />
+                    </a>
                         @if($notificationsActive)<span class="ml-auto size-1.5 rounded-full bg-white/70"></span>@endif
                     </span>
 
