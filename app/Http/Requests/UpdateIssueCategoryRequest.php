@@ -68,7 +68,7 @@ class UpdateIssueCategoryRequest extends FormRequest
             'name.unique' => 'The category name has already been taken.',
             'default_priority.required' => 'Priority is required.',
             'default_priority.in' => 'The selected priority is invalid.',
-            'target_hours.required' => 'Target time must be greater than 0 hours.',
+            'target_hours.required' => StoreIssueCategoryRequest::POSITIVE_TARGET_TIME_MESSAGE,
             'target_hours.integer' => 'Target time must be greater than 0 hours.',
             'target_hours.min' => 'The target handling time must be at least 1.',
         ];

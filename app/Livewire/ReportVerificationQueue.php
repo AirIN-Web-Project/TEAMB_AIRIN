@@ -5,6 +5,7 @@ namespace App\Livewire;
 use App\Models\IssueCategory;
 use App\Models\Region;
 use App\Models\Report;
+use App\Models\User;
 use Carbon\Carbon;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -29,34 +30,26 @@ class ReportVerificationQueue extends Component
     public $assignedCategoriesCount = 3;
 
     protected $queryString = [
-        'appliedRegion' => ['except' => 'all'],
         'appliedCategory' => ['except' => 'all'],
         'page' => ['except' => 1],
     ];
 
     public function mount(): void
     {
-        // By default, if Kebayoran Baru exists, set default filter to Kebayoran Baru matching mockup
-        $defaultRegion = Region::where('name', 'Kebayoran Baru')->first();
-        if ($defaultRegion && $this->appliedRegion === 'all' && ! request()->has('appliedRegion')) {
-            $this->regionFilter = (string) $defaultRegion->id;
-            $this->appliedRegion = (string) $defaultRegion->id;
-        } else {
-            $this->regionFilter = $this->appliedRegion;
-        }
+        $this->authorizeOfficer();
+        $assignedRegion = auth()->user()->region_id;
+        $this->regionFilter = $assignedRegion ? (string) $assignedRegion : '';
+        $this->appliedRegion = $this->regionFilter;
 
         $this->categoryFilter = $this->appliedCategory;
         $this->search = $this->appliedSearch;
-
-        // Fetch officer region info
-        if (auth()->check() && auth()->user()->region) {
-
-        }
         $this->assignedCategoriesCount = IssueCategory::where('is_active', true)->count();
     }
 
     public function applyFilters(): void
     {
+        $officer = $this->authorizeOfficer();
+        $this->regionFilter = $officer->region_id ? (string) $officer->region_id : '';
         $this->appliedRegion = $this->regionFilter;
         $this->appliedCategory = $this->categoryFilter;
         $this->appliedSearch = $this->search;
@@ -65,11 +58,12 @@ class ReportVerificationQueue extends Component
 
     public function resetFilters(): void
     {
-        $this->regionFilter = 'all';
+        $officer = $this->authorizeOfficer();
+        $this->regionFilter = $officer->region_id ? (string) $officer->region_id : '';
         $this->categoryFilter = 'all';
         $this->search = '';
 
-        $this->appliedRegion = 'all';
+        $this->appliedRegion = $this->regionFilter;
         $this->appliedCategory = 'all';
         $this->appliedSearch = '';
         $this->resetPage();
@@ -77,21 +71,19 @@ class ReportVerificationQueue extends Component
 
     public function refreshQueue(): void
     {
+        $this->authorizeOfficer();
         $this->resetPage();
     }
 
     public function render()
     {
-        $regions = Region::orderBy('name')->get();
+        $officer = $this->authorizeOfficer();
+        $regions = Region::query()->whereKey($officer->region_id)->get();
         $categories = IssueCategory::where('is_active', true)->orderBy('name')->get();
 
-        // Query reports matching PBI 21
-        $query = Report::with(['region', 'category'])
-            ->where('status', 'New');
-
-        if ($this->appliedRegion !== 'all' && ! empty($this->appliedRegion)) {
-            $query->where('region_id', $this->appliedRegion);
-        }
+        $query = Report::with(['region', 'category', 'resident'])
+            ->whereIn('status', Report::VERIFICATION_STATUSES)
+            ->where('region_id', $officer->region_id ?? 0);
 
         if ($this->appliedCategory !== 'all' && ! empty($this->appliedCategory)) {
             $query->where('category_id', $this->appliedCategory);
@@ -110,24 +102,17 @@ class ReportVerificationQueue extends Component
 
         $reports = $query->paginate(6);
 
-        // Stats calculation
-        $pendingRegionId = ($this->appliedRegion !== 'all') ? $this->appliedRegion : ($regions->firstWhere('name', 'Kebayoran Baru')->id ?? null);
-
-        $pendingVerificationCount = Report::where('status', 'New')
-            ->when($pendingRegionId, fn ($q) => $q->where('region_id', $pendingRegionId))
+        $pendingVerificationCount = Report::whereIn('status', Report::VERIFICATION_STATUSES)
+            ->where('region_id', $officer->region_id ?? 0)
             ->count();
 
-        // Received today (based on current date or latest report date)
-        $latestReportDate = Report::max('created_at');
-        $referenceDate = $latestReportDate ? Carbon::parse($latestReportDate)->startOfDay() : Carbon::today();
+        $referenceDate = Carbon::today();
 
         $receivedTodayCount = Report::whereDate('created_at', $referenceDate->toDateString())
-            ->when($pendingRegionId, fn ($q) => $q->where('region_id', $pendingRegionId))
+            ->where('region_id', $officer->region_id ?? 0)
             ->count();
 
-        $activeRegion = $regions->firstWhere('id', $this->appliedRegion)
-            ?? $regions->firstWhere('name', 'Kebayoran Baru')
-            ?? $regions->first();
+        $activeRegion = $regions->first();
 
         return view('livewire.report-verification-queue', [
             'reports' => $reports,
@@ -138,5 +123,13 @@ class ReportVerificationQueue extends Component
             'referenceDate' => $referenceDate,
             'activeRegion' => $activeRegion,
         ])->layout('layouts.airin', ['title' => 'Verify Reports']);
+    }
+
+    private function authorizeOfficer(): User
+    {
+        $officer = auth()->user();
+        abort_unless($officer && $officer->role === 'officer' && $officer->is_active, 403);
+
+        return $officer;
     }
 }

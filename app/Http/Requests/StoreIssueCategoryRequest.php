@@ -7,6 +7,8 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class StoreIssueCategoryRequest extends FormRequest
 {
+    public const POSITIVE_TARGET_TIME_MESSAGE = 'Target time must be greater than 0 hours.';
+
     /**
      * Determine if the user is authorized to make this request.
      * Authorization is already enforced by the 'admin' route middleware.
@@ -43,9 +45,9 @@ class StoreIssueCategoryRequest extends FormRequest
             'name.unique' => 'Category name is already in use. Please use a different name.',
             'default_priority.required' => 'Priority is required.',
             'default_priority.in' => 'Priority is required.',
-            'target_hours.required' => 'Target time must be greater than 0 hours.',
-            'target_hours.integer' => 'Target time must be greater than 0 hours.',
-            'target_hours.min' => 'Target time must be greater than 0 hours.',
+            'target_hours.required' => self::POSITIVE_TARGET_TIME_MESSAGE,
+            'target_hours.integer' => self::POSITIVE_TARGET_TIME_MESSAGE,
+            'target_hours.min' => self::POSITIVE_TARGET_TIME_MESSAGE,
         ];
     }
 }

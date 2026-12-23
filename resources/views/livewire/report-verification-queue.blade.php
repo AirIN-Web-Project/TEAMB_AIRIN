@@ -33,7 +33,7 @@
                         {{ $pendingCount }}
                     </div>
                     <div class="mt-2 text-xs text-slate-500">
-                        New reports in your region
+                        Reports awaiting verification in your region
                     </div>
                 </div>
                 <div class="rounded-xl p-2.5 text-amber-500 bg-amber-50 border border-amber-100">
@@ -69,11 +69,11 @@
             <div class="flex items-start justify-between">
                 <div>
                     <span class="text-xs font-semibold text-slate-500">Assigned region</span>
-                    <div class="mt-2 text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight" title="{{ $activeRegion->name ?? 'Kebayoran Baru' }}">
-                        {{ $activeRegion->name ?? 'Kebayoran Baru' }}
+                    <div class="mt-2 text-2xl lg:text-3xl font-bold text-slate-900 tracking-tight" title="{{ $activeRegion->name ?? 'No region assigned' }}">
+                        {{ $activeRegion->name ?? 'No region assigned' }}
                     </div>
                     <div class="mt-2 text-xs text-slate-500">
-                        {{ $activeRegion->city ?? 'South Jakarta' }} · {{ $categories->count() }} report categories
+                        {{ $activeRegion->city ?? $activeRegion->province ?? '—' }} · {{ $categories->count() }} report categories
                     </div>
                 </div>
                 <div class="rounded-xl p-2.5 text-blue-600 bg-blue-50 border border-blue-100">
@@ -105,10 +105,11 @@
                         <select id="regionFilter" 
                                 wire:model="regionFilter"
                                 class="block w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-10 pr-10 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden transition">
-                            <option value="all">All regions</option>
-                            @foreach ($regions as $r)
-                                <option value="{{ $r->id }}">{{ $r->name }}</option>
-                            @endforeach
+                            @forelse ($regions as $r)
+                                <option value="{{ $r->id }}">{{ $r->name }} (assigned)</option>
+                            @empty
+                                <option value="" disabled>No region assigned</option>
+                            @endforelse
                         </select>
                     </div>
                 </div>
@@ -188,12 +189,12 @@
                             <!-- Report Title & Ticket Info -->
                             <td class="py-4 pl-6 pr-4 align-middle">
                                 <div class="font-bold text-slate-900 group-hover:text-blue-600 transition leading-snug">
-                                    {{ $report->title }}
+                                    {{ $report->title ?: \Illuminate\Support\Str::limit($report->description, 60) }}
                                 </div>
                                 <div class="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
                                     <span class="font-mono text-slate-500 font-medium">{{ $report->ticket_number }}</span>
                                     <span>·</span>
-                                    <span>{{ $report->reporter_name }}</span>
+                                    <span>{{ $report->reporter_name ?: ($report->resident?->name ?? 'Resident') }}</span>
                                 </div>
                             </td>
 
@@ -219,10 +220,21 @@
 
                             <!-- Status Badge -->
                             <td class="py-4 px-4 align-middle whitespace-nowrap">
-                                <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
-                                    <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
-                                    {{ $report->status }}
-                                </span>
+                                @php
+                                    $statusValue = $report->status instanceof \App\Enums\ReportStatus ? $report->status->value : $report->status;
+                                    $statusLabel = $report->status instanceof \App\Enums\ReportStatus ? $report->status->label() : ucfirst((string) $report->status);
+                                @endphp
+                                @if ($statusValue === \App\Enums\ReportStatus::Reopened->value)
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-rose-50 px-2.5 py-1 text-xs font-semibold text-rose-700 ring-1 ring-inset ring-rose-600/20" data-test="status-reopened">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-rose-500"></span>
+                                        {{ $statusLabel }}
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700 ring-1 ring-inset ring-amber-600/20">
+                                        <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+                                        {{ $statusLabel }}
+                                    </span>
+                                @endif
                             </td>
 
                             <!-- Action -->

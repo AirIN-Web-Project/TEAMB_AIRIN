@@ -137,7 +137,31 @@ body {
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
 }
+
+.profile-info { min-width: 0; flex: 1; }
+.logout-form { width: calc(100% - 40px); margin: 8px 0 0 40px; }
+.logout-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #29334b;
+    border-radius: 7px;
+    background: #131d3b;
+    color: #c5ccdc;
+    font: inherit;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+}
+.logout-button:hover { border-color: #46536e; background: #1e2a49; color: #fff; }
+.logout-button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+.logout-button svg { width: 15px; height: 15px; flex-shrink: 0; }
 
 .avatar {
     width: 30px;
@@ -572,6 +596,10 @@ tbody tr:last-child td { border-bottom: 0; }
         padding: 13px 0;
     }
 
+    .logout-form { width: 100%; margin: 10px 0 0; display: flex; justify-content: center; }
+    .logout-button { width: 42px; height: 38px; padding: 0; }
+    .logout-button span { display: none; }
+
     .main { min-width: 0; }
 
     .topbar { padding: 0 14px; }
@@ -610,7 +638,7 @@ tbody tr:last-child td { border-bottom: 0; }
         <div class="nav-label">MAIN MENU</div>
 
         <nav class="nav">
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.dashboard') }}">
                 <span class="icon">▦</span>
                 <span class="navtext">Dashboard</span>
             </a>
@@ -646,10 +674,21 @@ tbody tr:last-child td { border-bottom: 0; }
             <div class="avatar">
                 {{ strtoupper(substr(auth()->user()->name ?? 'O', 0, 2)) }}
             </div>
-            <div>
+            <div class="profile-info">
                 <strong>{{ auth()->user()->name ?? 'Officer' }}</strong>
                 <small>Officer</small>
             </div>
+            @auth
+            <form method="POST" action="{{ route('logout') }}" class="logout-form">
+                @csrf
+                <button type="submit" class="logout-button" title="Logout" aria-label="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M10 17l5-5-5-5"/><path d="M15 12H3"/><path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                    </svg>
+                    <span>Logout</span>
+                </button>
+            </form>
+            @endauth
         </div>
 
     </aside>
