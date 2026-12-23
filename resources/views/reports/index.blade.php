@@ -638,7 +638,7 @@ tbody tr:last-child td { border-bottom: 0; }
         <div class="nav-label">MAIN MENU</div>
 
         <nav class="nav">
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.dashboard') }}">
                 <span class="icon">▦</span>
                 <span class="navtext">Dashboard</span>
             </a>
