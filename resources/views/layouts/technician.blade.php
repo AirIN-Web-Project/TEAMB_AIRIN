@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'My Tasks') - AirIN</title>
+    <title>{{ $title ?? 'My Tasks' }} - AirIN</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="bg-[#F5F7FB] text-slate-800 antialiased font-sans" style="background-color: #F5F7FB;">
@@ -89,6 +89,10 @@
             </header>
 
             <main class="flex-1" style="padding: 28px 32px;">
+                @if ($notice = session('task-notice'))
+                    <p role="status" data-test="task-notice" class="mb-4 rounded-lg border bg-white p-4 text-sm">{{ $notice['text'] }}</p>
+                @endif
+
                 @if(session('success'))
                     <div class="mb-6 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
                         {{ session('success') }}
@@ -101,6 +105,7 @@
                     </div>
                 @endif
 
+                {{ $slot ?? '' }}
                 @yield('content')
             </main>
         </div>

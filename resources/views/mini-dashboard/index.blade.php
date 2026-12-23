@@ -182,7 +182,7 @@
                             @foreach ($overdueReports as $row)
                                 <tr dusk="overdue-row">
                                     <td class="px-6 py-3 font-semibold text-slate-900 whitespace-nowrap">
-                                        @if (auth()->user()->role === 'officer')
+                                        @if (auth()->user()->role === 'officer' && auth()->user()->region_id && (int) auth()->user()->region_id === (int) $row['report']->region_id)
                                             <a href="{{ route('officer.reports.show', $row['report']) }}" class="text-[#2563EB] hover:underline">{{ $row['report']->ticket_number }}</a>
                                         @else
                                             {{ $row['report']->ticket_number }}

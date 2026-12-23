@@ -35,7 +35,7 @@ class TechnicianAssignmentService
             $query->where('is_active', true)
                 ->where('is_available', true)
                 ->where('availability', 'available')
-                ->whereHas('user', fn ($q) => $q->where('is_active', true));
+                ->whereHas('user', fn ($q) => $q->where('is_active', true)->where('role', 'technician'));
         }
 
         return $query->get();
@@ -70,9 +70,9 @@ class TechnicianAssignmentService
                 ]);
             }
 
-            if ($currentStatus !== ReportStatus::Accepted) {
+            if (! in_array($currentStatus, [ReportStatus::Accepted, ReportStatus::Postponed], true)) {
                 throw ValidationException::withMessages([
-                    'report' => 'Only accepted reports can be assigned to a technician.',
+                    'report' => 'Only accepted or postponed reports can be assigned to a technician.',
                 ]);
             }
 
@@ -88,6 +88,8 @@ class TechnicianAssignmentService
                 'status' => ReportAssignment::STATUS_ACTIVE,
                 'assigned_at' => now(),
             ]);
+
+            $this->createTask($assignment, ReportStatus::Assigned->value);
 
             $lockedReport->update([
                 'status' => ReportStatus::Assigned->value,
@@ -167,6 +169,10 @@ class TechnicianAssignmentService
                 ? $lockedReport->status->value
                 : (string) $lockedReport->status;
 
+            $currentAssignment->task()->update(['status' => 'cancelled']);
+            $nextStatus = $currentStatus === ReportStatus::InProgress->value ? ReportStatus::InProgress->value : ReportStatus::Assigned->value;
+            $this->createTask($newAssignment, $nextStatus);
+
             $reportUpdates = [
                 'technician_id' => $newTechnician->user_id,
             ];
@@ -181,7 +187,7 @@ class TechnicianAssignmentService
                 'report_id' => $lockedReport->id,
                 'changed_by' => $officerId,
                 'from_status' => $currentStatus ?: ReportStatus::Assigned->value,
-                'to_status' => ReportStatus::Assigned->value,
+                'to_status' => $nextStatus,
                 'note' => sprintf(
                     'Technician replaced from %s to %s. Reason: %s',
                     $currentAssignment->technician?->name ?? 'Unknown',
@@ -192,6 +198,18 @@ class TechnicianAssignmentService
 
             return $newAssignment;
         });
+    }
+
+    private function createTask(ReportAssignment $assignment, string $status): void
+    {
+        $assignment->task()->create([
+            'report_id' => $assignment->report_id,
+            'technician_id' => $assignment->technician_id,
+            'assigned_by' => $assignment->assigned_by,
+            'deadline' => $assignment->deadline,
+            'status' => $status,
+            'started_at' => $status === ReportStatus::InProgress->value ? now() : null,
+        ]);
     }
 
     /**

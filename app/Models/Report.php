@@ -62,7 +62,7 @@ class Report extends Model
             return $value;
         }
 
-        return ReportStatus::tryFrom($value) ?? $value;
+        return $value === 'New' ? ReportStatus::Pending : (ReportStatus::tryFrom($value) ?? $value);
     }
 
     /**
@@ -120,6 +120,11 @@ class Report extends Model
         return $this->hasMany(ReportStatusHistory::class);
     }
 
+    public function tasks(): HasMany
+    {
+        return $this->hasMany(Task::class);
+    }
+
     public function reportNotifications(): HasMany
     {
         return $this->hasMany(ReportNotification::class, 'report_id');
@@ -158,6 +163,11 @@ class Report extends Model
     }
 
     public const VERIFICATION_STATUSES = [ReportStatus::Pending->value, 'New', ReportStatus::Reopened->value];
+
+    public function locationAddress(): ?string
+    {
+        return $this->detailed_address ?: $this->address;
+    }
 
     public function canBeVerified(): bool
     {

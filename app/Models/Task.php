@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Task extends Model
 {
     protected $fillable = [
+        'report_assignment_id',
         'report_id',
         'technician_id',
         'assigned_by',

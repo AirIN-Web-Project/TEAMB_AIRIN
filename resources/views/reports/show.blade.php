@@ -618,7 +618,7 @@ body {
                 <span class="navtext">Verify Reports</span>
             </a>
 
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.assignments.index') }}">
                 <span class="icon">⚒</span>
                 <span class="navtext">Technician Assignments</span>
             </a>
@@ -628,15 +628,13 @@ body {
                 <span class="navtext">Report History</span>
             </a>
 
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.feedback.index') }}">
                 <span class="icon">▤</span>
-                <span class="navtext">Report Recap</span>
+                <span class="navtext">Feedback</span>
             </a>
         </nav>
 
         <div class="bottom">
-            <a href="#">⚙　 Settings</a>
-            <a href="#">ⓘ　 Help Center</a>
         </div>
 
         <div class="profile">
@@ -778,7 +776,7 @@ body {
                                 <span style="color:#4b74ff">♧</span>
 
                                 <div>
-                                    <strong>{{ $report->address }}</strong>
+                                    <strong>{{ $report->locationAddress() }}</strong>
 
                                     <small>
                                         {{ $report->region?->name ?? 'Region not specified' }}

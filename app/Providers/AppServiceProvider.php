@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Http\Middleware\EnsureUserIsAdmin;
+use App\Http\Middleware\RoleMiddleware;
 use App\Models\ReportStatusHistory;
 use App\Observers\ReportStatusHistoryObserver;
 use Carbon\CarbonImmutable;
@@ -9,6 +11,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
+use Livewire\Livewire;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -27,6 +30,7 @@ class AppServiceProvider extends ServiceProvider
     {
         $this->configureDefaults();
         ReportStatusHistory::observe(ReportStatusHistoryObserver::class);
+        Livewire::addPersistentMiddleware([RoleMiddleware::class, EnsureUserIsAdmin::class]);
     }
 
     /**

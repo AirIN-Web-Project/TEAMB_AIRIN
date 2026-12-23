@@ -88,13 +88,20 @@ class TechnicianAssignmentSeeder extends Seeder
         );
 
         if (! $assignedReport->activeAssignment()->exists()) {
-            ReportAssignment::create([
+            $assignment = ReportAssignment::create([
                 'report_id' => $assignedReport->id,
                 'technician_id' => $techDika->id,
                 'assigned_by' => $officer->id,
                 'deadline' => now()->addHours(12),
                 'status' => ReportAssignment::STATUS_ACTIVE,
                 'assigned_at' => now()->subHours(2),
+            ]);
+            $assignment->task()->create([
+                'report_id' => $assignment->report_id,
+                'technician_id' => $assignment->technician_id,
+                'assigned_by' => $assignment->assigned_by,
+                'deadline' => $assignment->deadline,
+                'status' => ReportStatus::Assigned->value,
             ]);
         }
 
@@ -116,13 +123,20 @@ class TechnicianAssignmentSeeder extends Seeder
         );
 
         if (! $rizkyReport->activeAssignment()->exists()) {
-            ReportAssignment::create([
+            $assignment = ReportAssignment::create([
                 'report_id' => $rizkyReport->id,
                 'technician_id' => $techRizky->id,
                 'assigned_by' => $officer->id,
                 'deadline' => now()->addHours(24),
                 'status' => ReportAssignment::STATUS_ACTIVE,
                 'assigned_at' => now()->subHour(),
+            ]);
+            $assignment->task()->create([
+                'report_id' => $assignment->report_id,
+                'technician_id' => $assignment->technician_id,
+                'assigned_by' => $assignment->assigned_by,
+                'deadline' => $assignment->deadline,
+                'status' => ReportStatus::Assigned->value,
             ]);
         }
     }

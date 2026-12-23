@@ -128,7 +128,7 @@
                         </a>
 
                         <!-- Report History -->
-                        <a href="#" 
+                        <a href="{{ route('officer.reports.index') }}"
                            class="flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
                             <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -159,26 +159,20 @@
                         </svg>
                         <span>Settings</span>
                     </a>
-                    <a href="#" class="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-400 hover:text-white hover:bg-slate-800/50 transition">
-                        <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Help Center</span>
-                    </a>
                 </div>
 
                 <!-- User Profile Badge -->
                 <div class="flex items-center justify-between rounded-xl bg-slate-900/60 p-2.5 border border-slate-800">
                     <div class="flex items-center gap-2.5">
                         <div class="flex h-9 w-9 items-center justify-center rounded-full bg-slate-800 text-xs font-semibold text-slate-200 border border-slate-700">
-                            {{ auth()->check() ? auth()->user()->initials() : 'RA' }}
+                            {{ auth()->user()->initials() }}
                         </div>
                         <div class="flex flex-col">
                             <span class="text-sm font-semibold text-white leading-tight">
-                                {{ auth()->check() ? auth()->user()->name : 'Budi' }}
+                                {{ auth()->user()->name }}
                             </span>
                             <span class="text-[11px] text-slate-400">
-                                Officer · South Jakarta
+                                Officer · {{ auth()->user()->region?->label() ?? 'No region assigned' }}
                             </span>
                         </div>
                     </div>

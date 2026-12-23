@@ -649,7 +649,7 @@ tbody tr:last-child td { border-bottom: 0; }
                 <span class="badge">{{ $pendingCount }}</span>
             </a>
 
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.assignments.index') }}">
                 <span class="icon">⚒</span>
                 <span class="navtext">Technician Assignments</span>
             </a>
@@ -659,15 +659,13 @@ tbody tr:last-child td { border-bottom: 0; }
                 <span class="navtext">Report History</span>
             </a>
 
-            <a href="{{ route('officer.reports.index') }}">
+            <a href="{{ route('officer.feedback.index') }}">
                 <span class="icon">▤</span>
-                <span class="navtext">Report Recap</span>
+                <span class="navtext">Feedback</span>
             </a>
         </nav>
 
         <div class="sidebar-bottom">
-            <a href="#">⚙　 Settings</a>
-            <a href="#">ⓘ　 Help Center</a>
         </div>
 
         <div class="profile">

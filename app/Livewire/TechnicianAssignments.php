@@ -73,6 +73,7 @@ class TechnicianAssignments extends Component
             ->with(['region', 'category', 'resident', 'activeAssignment.technician.user'])
             ->whereIn('status', [
                 ReportStatus::Accepted->value,
+                ReportStatus::Postponed->value,
                 ReportStatus::Assigned->value,
                 ReportStatus::InProgress->value,
             ]);
@@ -82,7 +83,7 @@ class TechnicianAssignments extends Component
         }
 
         if ($this->appliedStatus === 'unassigned') {
-            $query->where('status', ReportStatus::Accepted->value)
+            $query->whereIn('status', [ReportStatus::Accepted->value, ReportStatus::Postponed->value])
                 ->whereDoesntHave('activeAssignment');
         } elseif ($this->appliedStatus === 'assigned') {
             $query->whereHas('activeAssignment');
@@ -108,7 +109,7 @@ class TechnicianAssignments extends Component
         $reports = $query->latest('updated_at')->latest('id')->paginate(8);
 
         $readyCount = Report::query()
-            ->where('status', ReportStatus::Accepted->value)
+            ->whereIn('status', [ReportStatus::Accepted->value, ReportStatus::Postponed->value])
             ->whereDoesntHave('activeAssignment')
             ->count();
 

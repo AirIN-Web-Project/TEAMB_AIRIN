@@ -4,6 +4,7 @@ namespace Tests\Feature\Dashboard;
 
 use App\Enums\ReportStatus;
 use App\Models\IssueCategory;
+use App\Models\Region;
 use App\Models\Report;
 use App\Models\ReportStatusHistory;
 use App\Models\User;
@@ -28,7 +29,7 @@ class OverdueReportsTest extends TestCase
 
         Carbon::setTestNow('2026-12-09 03:00:00');
 
-        $this->officer = User::factory()->create(['role' => 'officer']);
+        $this->officer = User::factory()->create(['role' => 'officer', 'region_id' => Region::factory()]);
         $this->pipeLeak = IssueCategory::factory()->create(['name' => 'Pipe Leak', 'target_hours' => 12]);
     }
 
@@ -50,6 +51,7 @@ class OverdueReportsTest extends TestCase
             ->for($category ?? $this->pipeLeak, 'category')
             ->create([
                 'ticket_number' => $ticket,
+                'region_id' => $this->officer->region_id,
                 'status' => $status,
                 'created_at' => '2026-12-01 00:00:00',
             ]);
@@ -215,6 +217,18 @@ class OverdueReportsTest extends TestCase
             ->assertSee('Showing the 10 most overdue of 12')
             ->assertSee('AIR-261201-001')
             ->assertDontSee('AIR-261201-012');
+    }
+
+    public function test_officer_cannot_follow_an_overdue_link_outside_their_region(): void
+    {
+        $report = $this->reportWithHistory('AIR-261205-020', ReportStatus::Accepted, [
+            'accepted' => '2026-12-05 10:00:00',
+        ]);
+        $this->officer->update(['region_id' => Region::factory()->create()->id]);
+
+        $this->actingAs($this->officer)->get(route('officer.dashboard'))
+            ->assertSee($report->ticket_number)
+            ->assertDontSee(route('officer.reports.show', $report), false);
     }
 
     public function test_admin_sees_overdue_reports_without_officer_links(): void

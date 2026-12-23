@@ -23,9 +23,11 @@
                     Start task
                 </button>
             </form>
+        @elseif($task->status === 'completed' && auth()->user()->can('viewRepairResult', $task->report))
+            <a href="{{ route('technician.tasks.completed', $task->report) }}" class="rounded-lg border bg-white px-4 py-2 text-sm font-semibold">View repair result</a>
         @elseif($task->status === 'in_progress')
             @if(Route::has('technician.tasks.complete'))
-                <a href="{{ route('technician.tasks.complete', $task) }}"
+                <a href="{{ route('technician.tasks.complete', $task->report) }}"
                    class="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -206,7 +208,7 @@
 
                 <div class="text-xs">
                     <p class="text-slate-400">Full address</p>
-                    <p class="text-sm font-medium text-slate-800 mt-1">{{ $task->report->address }}</p>
+                    <p class="text-sm font-medium text-slate-800 mt-1">{{ $task->report->locationAddress() }}</p>
                 </div>
 
                 <div class="text-xs">
@@ -280,7 +282,7 @@
                             </form>
                         @elseif($task->status === 'in_progress')
                             @if(Route::has('technician.tasks.complete'))
-                                <a href="{{ route('technician.tasks.complete', $task) }}"
+                                <a href="{{ route('technician.tasks.complete', $task->report) }}"
                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#2563EB] text-white text-xs font-semibold hover:bg-blue-700 transition shadow-sm">
                                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
@@ -299,7 +301,7 @@
                             @endif
 
                             @if(Route::has('technician.tasks.postpone'))
-                                <a href="{{ route('technician.tasks.postpone', $task) }}"
+                                <a href="{{ route('technician.tasks.postpone', $task->report) }}"
                                    class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg border border-slate-200 bg-white text-slate-700 text-xs font-semibold hover:bg-slate-50 transition">
                                     <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>

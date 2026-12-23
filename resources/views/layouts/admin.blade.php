@@ -286,7 +286,7 @@
             </a>
             @endif
 
-            @if (Route::has('technicians.index'))
+            @if ($sidebarRole === 'admin' && Route::has('technicians.index'))
             <a href="{{ route('technicians.index') }}"
                class="sidebar-item {{ request()->routeIs('technicians.*', 'admin.technicians.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -306,7 +306,7 @@
                 Issue Categories
             </a>
             @endif
-            @if (Route::has('admin.recap.index'))
+            @if ($sidebarRole === 'admin' && Route::has('admin.recap.index'))
             <a href="{{ route('admin.recap.index') }}"
                class="sidebar-item {{ request()->routeIs('admin.recap.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -321,6 +321,10 @@
                 </svg>
                 Announcements
             </a>
+            @endif
+            @if ($sidebarRole === 'officer')
+                <a href="{{ route('officer.assignments.index') }}" class="sidebar-item">Technician Assignments</a>
+                <a href="{{ route('officer.feedback.index') }}" class="sidebar-item">Feedback</a>
             @endif
         </nav>
 

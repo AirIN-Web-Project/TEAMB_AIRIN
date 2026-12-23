@@ -30,7 +30,7 @@
                         </flux:sidebar.item>
                     @endif
 
-                    @if (Route::has('technicians.index'))
+                    @if (auth()->user()->role === 'admin' && Route::has('technicians.index'))
                         <flux:sidebar.item icon="users" :href="route('technicians.index')" :current="request()->routeIs('technicians.*')" wire:navigate>
                             {{ __('Manage Technicians') }}
                         </flux:sidebar.item>

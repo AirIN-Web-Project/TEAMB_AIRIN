@@ -68,14 +68,13 @@ class Technician extends Model
 
     public function isAvailableForAssignment(): bool
     {
-        $userActive = $this->relationLoaded('user')
-            ? ($this->user?->is_active ?? true)
-            : ($this->user()->value('is_active') ?? true);
+        $user = $this->user;
 
         return (bool) $this->is_active
             && (bool) $this->is_available
             && $this->availability === 'available'
-            && (bool) $userActive;
+            && $user?->role === 'technician'
+            && $user->is_active;
     }
 
     public function hasReachedTaskLimit(): bool

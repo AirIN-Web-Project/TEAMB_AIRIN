@@ -35,7 +35,7 @@ class AuthController extends Controller
 
             return match (Auth::user()->role) {
                 'admin' => redirect()->route('admin.regions.index'),
-                'officer' => redirect()->route('officer.reports.index'),
+                'officer' => redirect()->route('officer.dashboard'),
                 'technician' => redirect('/technician/tasks'),
                 default => redirect('/resident/home'),
             };

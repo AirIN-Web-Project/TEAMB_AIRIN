@@ -12,6 +12,8 @@ use App\Models\ReportAssignment;
 use App\Models\Technician;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -170,6 +172,48 @@ class TechnicianAssignmentTest extends TestCase
             'from_status' => ReportStatus::Accepted->value,
             'to_status' => ReportStatus::Assigned->value,
         ]);
+
+        $assignment = $this->acceptedReport->activeAssignment()->firstOrFail();
+        $task = $assignment->task()->firstOrFail();
+        $this->actingAs($this->techAvailableA1->user)
+            ->get(route('technician.tasks.index'))
+            ->assertOk()
+            ->assertSee($this->acceptedReport->ticket_number);
+        $this->patch(route('technician.tasks.start', $task))->assertRedirect(route('technician.tasks.show', $task));
+        $this->get(route('technician.tasks.show', $task))
+            ->assertSee(route('technician.tasks.complete', $this->acceptedReport), escape: false)
+            ->assertSee(route('technician.tasks.postpone', $this->acceptedReport), escape: false);
+
+        Livewire::test('pages::technician.tasks.postpone', ['report' => $this->acceptedReport->fresh()])
+            ->set('reason', 'Materials are not available.')
+            ->call('postpone')->assertHasNoErrors();
+
+        $this->assertSame('postponed', $task->fresh()->status);
+        $this->assertSame(ReportAssignment::STATUS_POSTPONED, $assignment->fresh()->status);
+
+        $this->actingAs($this->officer);
+        Livewire::test(TechnicianAssignmentManage::class, ['report' => $this->acceptedReport->fresh()])
+            ->call('selectTechnician', $this->techAvailableA2->id)
+            ->set('deadline', $deadline)
+            ->call('assignTechnician')->assertHasNoErrors();
+
+        $replacement = $this->acceptedReport->activeAssignment()->firstOrFail();
+        $replacementTask = $replacement->task()->firstOrFail();
+        $this->assertSame($this->techAvailableA2->id, $replacementTask->technician_id);
+
+        Storage::fake('local');
+        $this->actingAs($this->techAvailableA2->user)
+            ->patch(route('technician.tasks.start', $replacementTask))
+            ->assertRedirect(route('technician.tasks.show', $replacementTask));
+        Livewire::test('pages::technician.tasks.complete', ['report' => $this->acceptedReport->fresh()])
+            ->set('notes', 'The pipe was replaced and tested.')
+            ->set('photo', UploadedFile::fake()->image('proof.jpg'))
+            ->call('complete')->assertHasNoErrors();
+
+        $this->assertSame('completed', $replacementTask->fresh()->status);
+        $this->assertSame(ReportAssignment::STATUS_COMPLETED, $replacement->fresh()->status);
+        $this->assertSame(ReportStatus::Completed, $this->acceptedReport->fresh()->status);
+        $this->assertFalse($this->acceptedReport->activeAssignment()->exists());
     }
 
     /**

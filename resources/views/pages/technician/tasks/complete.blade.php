@@ -2,6 +2,8 @@
 
 use App\Enums\ReportStatus;
 use App\Models\Report;
+use App\Models\ReportAssignment;
+use App\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -110,13 +112,25 @@ new #[Title('Complete task')] #[Layout('layouts.technician')] class extends Comp
 
             $notes = trim($validated['notes']);
 
+            $completedAt = now();
+
             $report->update([
                 'repair_notes' => $notes,
                 'repair_photo_path' => $photoPath,
                 'repair_photo_name' => Str::limit($this->photo->getClientOriginalName(), 200, ''),
-                'completed_at' => now(),
+                'completed_at' => $completedAt,
                 'status' => ReportStatus::Completed->value,
             ]);
+
+            $assignment = $report->activeAssignment()->first();
+            $task = $assignment?->task()->first() ?? Task::query()
+                ->where('report_id', $report->id)
+                ->where('technician_id', auth()->user()->technician?->id)
+                ->where('status', 'in_progress')
+                ->latest('id')->first();
+
+            $task?->update(['status' => 'completed', 'finished_at' => $completedAt, 'repair_notes' => $notes, 'proof_photo_path' => $photoPath]);
+            $assignment?->update(['status' => ReportAssignment::STATUS_COMPLETED, 'completed_at' => $completedAt]);
 
             $report->statusHistories()->create([
                 'changed_by' => auth()->id(),

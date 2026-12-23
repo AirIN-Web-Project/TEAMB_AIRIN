@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Enums\ReportStatus;
+use App\Models\Report;
 use App\Models\ReportStatusHistory;
 use App\Models\Task;
 use Illuminate\Http\Request;
@@ -17,16 +19,19 @@ class TechnicianTaskController extends Controller
     {
         $technician = Auth::user()->technician;
 
-        abort_if(! $technician, 403, 'Technician profile not found for this account.');
+        if (! $technician) {
+            return view('technician.tasks.index', ['technician' => null]);
+        }
 
         $query = Task::with(['report.region.parent', 'report.category'])
-            ->where('technician_id', $technician->id);
+            ->where('technician_id', $technician->id)
+            ->where('status', '!=', 'cancelled');
 
-        if ($request->filled('status')) {
+        if (in_array($request->input('status'), ['assigned', 'in_progress', 'completed', 'postponed'], true)) {
             $query->where('status', $request->status);
         }
 
-        if ($request->filled('priority')) {
+        if (in_array($request->input('priority'), ['low', 'medium', 'high', 'urgent'], true)) {
             $priority = $request->priority;
             $query->whereHas('report', function ($q) use ($priority) {
                 $q->where('priority', $priority)
@@ -154,10 +159,13 @@ class TechnicianTaskController extends Controller
                 ->with('error', 'Only assigned tasks can be marked as in progress.');
         }
 
-        $updated = DB::transaction(function () use ($task) {
-            $lockedTask = Task::with('report')->lockForUpdate()->findOrFail($task->id);
+        $updated = DB::transaction(function () use ($task, $technician) {
+            $report = Report::query()->lockForUpdate()->findOrFail($task->report_id);
+            $lockedTask = Task::query()->lockForUpdate()->findOrFail($task->id);
 
-            if ($lockedTask->status !== 'assigned') {
+            if ($lockedTask->status !== 'assigned' || $report->status !== ReportStatus::Assigned
+                || $lockedTask->technician_id !== $technician->id
+                || ($report->technician_id !== null && $report->technician_id !== $technician->user_id)) {
                 return false;
             }
 
@@ -168,8 +176,9 @@ class TechnicianTaskController extends Controller
                 'started_at' => $now,
             ]);
 
-            $lockedTask->report->update([
+            $report->update([
                 'status' => 'in_progress',
+                'technician_id' => $technician->user_id,
             ]);
 
             ReportStatusHistory::create([

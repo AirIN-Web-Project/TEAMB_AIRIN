@@ -61,7 +61,6 @@ Route::middleware(['auth', 'role:resident'])->group(function () {
     Route::livewire('reports/{report}/timeline', 'pages::reports.timeline')->name('reports.timeline');
     Route::livewire('reports/{report}', 'pages::reports.show')->name('reports.show');
     Route::livewire('reports/{report}/edit', 'pages::reports.edit')->name('reports.edit');
-    Route::get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');
     Route::get('announcements', [ResidentAnnouncementController::class, 'index'])->name('resident.announcements.index');
     Route::get('announcements/{announcement}', [ResidentAnnouncementController::class, 'show'])->name('resident.announcements.show');
 
@@ -75,11 +74,12 @@ Route::middleware(['auth', 'role:technician'])
     ->prefix('technician')
     ->name('technician.')
     ->group(function () {
-        Route::livewire('tasks', 'pages::technician.tasks.index')->name('tasks.index');
         Route::livewire('tasks/{report}/complete', 'pages::technician.tasks.complete')->name('tasks.complete');
         Route::livewire('tasks/{report}/completed', 'pages::technician.tasks.completed')->name('tasks.completed');
         Route::livewire('tasks/{report}/postpone', 'pages::technician.tasks.postpone')->name('tasks.postpone');
     });
+
+Route::middleware('auth')->get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');
 
 // Repair proof photo: visible to the technician, the reporting resident and the office (PBI-33)
 Route::middleware('auth')

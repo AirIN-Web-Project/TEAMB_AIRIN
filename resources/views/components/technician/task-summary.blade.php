@@ -18,7 +18,7 @@
         default => ['In progress', 'border-[#bfdbfe] bg-[#eff6ff] text-[#1d4ed8]'],
     };
 
-    $location = collect([$report->region?->parent?->name, $report->region?->name, $report->address])->filter()->implode(' / ');
+    $location = collect([$report->region?->parent?->name, $report->region?->name, $report->locationAddress()])->filter()->implode(' / ');
 @endphp
 
 <div {{ $attributes->merge(['class' => 'rounded-xl border border-[#e8edf5] bg-white p-5 shadow-[0_1px_3px_rgba(17,24,43,0.04)]']) }} data-test="task-summary">

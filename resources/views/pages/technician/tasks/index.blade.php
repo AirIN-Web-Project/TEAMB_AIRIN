@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\ReportStatus;
 use App\Models\Report;
 use Illuminate\Database\Eloquent\Collection;
 use Livewire\Attributes\Computed;
@@ -16,27 +17,22 @@ new #[Title('My tasks')] #[Layout('layouts.technician')] class extends Component
     #[Computed]
     public function tasks(): Collection
     {
+        $technicianId = auth()->user()->technician?->id;
+
         return Report::query()
             ->with(['region.parent', 'category'])
             ->where('technician_id', auth()->id())
+            ->whereIn('status', [ReportStatus::Assigned->value, ReportStatus::InProgress->value, ReportStatus::Postponed->value, ReportStatus::Completed->value, ReportStatus::Closed->value])
+            ->whereDoesntHave('tasks', fn ($query) => $query->where('technician_id', $technicianId)->where('status', '!=', 'cancelled'))
             ->latest()
             ->get();
     }
 }; ?>
 
 <div>
+    @if ($this->tasks->isNotEmpty() || ! auth()->user()->technician)
     <h1 class="text-[28px] font-bold tracking-[-0.02em]">My tasks</h1>
     <p class="mt-1 text-[14px] text-[#5b6b85]">Repair tasks assigned to you.</p>
-
-    @if ($notice = session('task-notice'))
-        <div @class([
-            'mt-6 rounded-lg border p-4 text-[12px] font-medium',
-            'border-[#bbf7d0] bg-[#f0fdf4] text-[#15803d]' => $notice['type'] === 'success',
-            'border-[#fde68a] bg-[#fffbeb] text-[#b45309]' => $notice['type'] !== 'success',
-        ]) role="status" data-test="task-notice">
-            {{ $notice['text'] }}
-        </div>
-    @endif
 
     <div class="mt-6 overflow-hidden rounded-xl border border-[#e8edf5] bg-white shadow-[0_1px_3px_rgba(17,24,43,0.04)]">
         @forelse ($this->tasks as $task)
@@ -45,7 +41,7 @@ new #[Title('My tasks')] #[Layout('layouts.technician')] class extends Component
                     <div class="text-[11px] font-semibold text-[#2563eb]">{{ $task->ticket_number }}</div>
                     <div class="mt-1 text-[14px] font-semibold">{{ $task->title ?: $task->category?->name }}</div>
                     <div class="mt-0.5 text-[11px] text-[#8791a4]">
-                        {{ collect([$task->region?->parent?->name, $task->region?->name, $task->address])->filter()->implode(' / ') }}
+                        {{ collect([$task->region?->parent?->name, $task->region?->name, $task->locationAddress()])->filter()->implode(' / ') }}
                     </div>
                     @if ($task->postpone_reason && $task->status === \App\Enums\ReportStatus::Postponed)
                         <div class="mt-1 text-[11px] text-[#b45309]">Postponed because: {{ $task->postpone_reason }}</div>
@@ -70,4 +66,5 @@ new #[Title('My tasks')] #[Layout('layouts.technician')] class extends Component
             <p class="px-5 py-10 text-center text-[12px] text-[#8791a4]">No tasks have been assigned to you yet.</p>
         @endforelse
     </div>
+    @endif
 </div>

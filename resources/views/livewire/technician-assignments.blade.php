@@ -32,7 +32,7 @@
                         {{ $readyCount }}
                     </div>
                     <div class="mt-2 text-xs text-slate-500">
-                        Accepted reports awaiting technician
+                        Reports awaiting a technician
                     </div>
                 </div>
                 <div class="rounded-xl p-2.5 text-blue-600 bg-blue-50 border border-blue-100">
@@ -104,7 +104,7 @@
                             wire:model="statusFilter"
                             class="block w-full rounded-xl border border-slate-200 bg-white py-2.5 px-3.5 text-sm font-medium text-slate-800 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 focus:outline-hidden transition">
                         <option value="all">All statuses</option>
-                        <option value="unassigned">Ready to assign (Accepted)</option>
+                        <option value="unassigned">Ready to assign</option>
                         <option value="assigned">Already assigned</option>
                         <option value="needs_replacement">Needs replacement (Tech unavailable)</option>
                     </select>
@@ -140,7 +140,7 @@
     <div class="rounded-2xl border border-slate-200/90 bg-white shadow-xs overflow-hidden">
         <div class="flex items-center justify-between border-b border-slate-100 px-6 py-4">
             <div class="flex items-center gap-2.5">
-                <h2 class="text-base font-bold text-slate-900">Accepted & Assigned Reports</h2>
+                <h2 class="text-base font-bold text-slate-900">Reports for Assignment</h2>
                 <span class="inline-flex items-center justify-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-bold text-blue-600 ring-1 ring-inset ring-blue-600/20">
                     {{ $reports->total() }}
                 </span>
@@ -229,7 +229,7 @@
                                     </span>
                                 @else
                                     <span class="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-2.5 py-1 text-xs font-semibold text-blue-700 ring-1 ring-inset ring-blue-600/20">
-                                        Accepted
+                                        {{ $report->status->label() }}
                                     </span>
                                 @endif
                             </td>

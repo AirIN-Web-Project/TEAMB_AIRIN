@@ -17,7 +17,7 @@ class TechnicianFactory extends Factory
     public function definition(): array
     {
         return [
-            'user_id' => User::factory(),
+            'user_id' => User::factory()->state(['role' => 'technician']),
             'name' => fn (array $attributes) => User::find($attributes['user_id'])->name ?? fake()->name(),
             'email' => fn (array $attributes) => User::find($attributes['user_id'])->email ?? fake()->unique()->safeEmail(),
             'region_id' => Region::query()->first()->id ?? 1,

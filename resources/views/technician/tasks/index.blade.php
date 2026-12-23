@@ -15,6 +15,9 @@
 @endsection
 
 @section('content')
+    @if (! $technician)
+        <livewire:pages::technician.tasks.index />
+    @else
     <div class="bg-[#F5F7FB] -mx-6 -my-6 px-8 py-7 min-h-[calc(100vh-73px)]">
         <div class="max-w-7xl mx-auto space-y-6">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -124,7 +127,7 @@
                                     $region = $task->report->region;
                                     $locationSub = $region?->parent
                                         ? ($region->parent->level === 'sub_district' ? 'Sub-district: ' : '') . $region->parent->name
-                                        : ($task->report->address ?: '-');
+                                        : ($task->report->locationAddress() ?: '-');
                                     $deadlineWib = $task->deadline->timezone('Asia/Jakarta');
                                     $hoursLeft = now()->diffInHours($task->deadline, false);
                                 @endphp
@@ -210,4 +213,6 @@
             </p>
         </div>
     </div>
+    <livewire:pages::technician.tasks.index />
+    @endif
 @endsection

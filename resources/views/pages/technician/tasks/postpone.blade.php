@@ -2,6 +2,8 @@
 
 use App\Enums\ReportStatus;
 use App\Models\Report;
+use App\Models\ReportAssignment;
+use App\Models\Task;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Livewire\Attributes\Layout;
@@ -43,6 +45,16 @@ new #[Title('Postpone task')] #[Layout('layouts.technician')] class extends Comp
                 'postponed_at' => now(),
                 'status' => ReportStatus::Postponed->value,
             ]);
+
+            $assignment = $report->activeAssignment()->first();
+            $task = $assignment?->task()->first() ?? Task::query()
+                ->where('report_id', $report->id)
+                ->where('technician_id', auth()->user()->technician?->id)
+                ->where('status', 'in_progress')
+                ->latest('id')->first();
+
+            $task?->update(['status' => 'postponed', 'postpone_reason' => $reason]);
+            $assignment?->update(['status' => ReportAssignment::STATUS_POSTPONED]);
 
             $report->statusHistories()->create([
                 'changed_by' => auth()->id(),
