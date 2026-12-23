@@ -28,7 +28,7 @@
             </span>
         </div>
 
-        @if ($report->isAwaitingVerification())
+        @if ($report->canBeVerified())
             <a href="{{ route('officer.reports.show', $report) }}" id="btn-open-verification-actions" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700">
                 <span>Accept or reject report</span>
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
@@ -46,7 +46,7 @@
                     <span>{{ $report->created_at->format('d M Y, H:i') }} WIB</span>
                 </div>
                 <h1 class="text-2xl lg:text-3xl font-bold tracking-tight text-slate-900 mt-1">
-                    {{ $report->title }}
+                    {{ $report->title ?: \Illuminate\Support\Str::limit($report->description, 60) }}
                 </h1>
                 <p class="text-sm text-slate-600 mt-2 max-w-3xl leading-relaxed">
                     {{ $report->description ?: 'No detailed description provided by the reporter.' }}
@@ -247,7 +247,7 @@
                     <div class="pt-2 border-t border-slate-100">
                         <div class="text-xs font-semibold text-slate-400">Detailed Address</div>
                         <div class="font-medium text-slate-900 mt-1 leading-snug" id="detail-detailed-address">
-                            {{ $report->detailed_address }}
+                            {{ $report->detailed_address ?: $report->address }}
                         </div>
                     </div>
                 </div>
@@ -265,11 +265,11 @@
                 <div class="mt-4 space-y-3.5 text-sm">
                     <div class="flex items-center gap-3">
                         <div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-bold text-blue-700 text-xs">
-                            {{ strtoupper(substr($report->reporter_name, 0, 2)) }}
+                            {{ strtoupper(substr($report->reporter_name ?: ($report->resident?->name ?? 'Resident'), 0, 2)) }}
                         </div>
                         <div>
                             <div class="font-bold text-slate-900" id="detail-reporter-name">
-                                {{ $report->reporter_name }}
+                                {{ $report->reporter_name ?: ($report->resident?->name ?? 'Resident') }}
                             </div>
                             <div class="text-xs text-slate-400">Resident / Customer</div>
                         </div>
@@ -278,7 +278,7 @@
                     <div class="pt-2 border-t border-slate-100">
                         <div class="text-xs font-semibold text-slate-400">Contact Number</div>
                         <div class="font-mono text-slate-800 mt-0.5" id="detail-reporter-phone">
-                            {{ $report->reporter_phone ?: 'No phone provided' }}
+                            {{ $report->reporter_phone ?: ($report->resident?->phone ?: 'No phone provided') }}
                         </div>
                     </div>
 

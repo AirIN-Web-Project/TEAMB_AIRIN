@@ -53,7 +53,7 @@ class ReportController extends Controller
 
         $reports = $query->paginate(8)->withQueryString();
 
-        $pendingCount = Report::whereIn('status', [ReportStatus::Pending->value, 'New'])
+        $pendingCount = Report::whereIn('status', Report::VERIFICATION_STATUSES)
             ->where('region_id', auth()->user()->region_id ?? 0)
             ->count();
 
@@ -100,11 +100,13 @@ class ReportController extends Controller
             'priority' => ['required', 'in:low,medium,high,urgent'],
         ]);
 
-        if (! $report->isAwaitingVerification()) {
+        if (! $report->canBeVerified()) {
             return back()->with('error', 'This report has already been reviewed.');
         }
 
-        DB::transaction(function () use ($report, $validated) {
+        $fromStatus = $report->status;
+
+        DB::transaction(function () use ($report, $validated, $fromStatus) {
             $report->update([
                 'status' => ReportStatus::Accepted,
                 'priority' => $validated['priority'],
@@ -115,7 +117,7 @@ class ReportController extends Controller
             ReportStatusHistory::create([
                 'report_id' => $report->id,
                 'changed_by' => auth()->id(),
-                'from_status' => ReportStatus::Pending,
+                'from_status' => $fromStatus,
                 'to_status' => ReportStatus::Accepted,
                 'note' => 'Report accepted with '.$validated['priority'].' priority.',
             ]);
@@ -134,11 +136,13 @@ class ReportController extends Controller
             'rejection_reason' => ['required', 'string', 'min:5', 'max:255'],
         ]);
 
-        if (! $report->isAwaitingVerification()) {
+        if (! $report->canBeVerified()) {
             return back()->with('error', 'This report has already been reviewed.');
         }
 
-        DB::transaction(function () use ($report, $validated) {
+        $fromStatus = $report->status;
+
+        DB::transaction(function () use ($report, $validated, $fromStatus) {
             $report->update([
                 'status' => ReportStatus::Rejected,
                 'rejection_reason' => $validated['rejection_reason'],
@@ -149,7 +153,7 @@ class ReportController extends Controller
             ReportStatusHistory::create([
                 'report_id' => $report->id,
                 'changed_by' => auth()->id(),
-                'from_status' => ReportStatus::Pending,
+                'from_status' => $fromStatus,
                 'to_status' => ReportStatus::Rejected,
                 'note' => $validated['rejection_reason'],
             ]);

@@ -148,6 +148,23 @@ class Report extends Model
     }
 
     /**
+     * Get the resident feedback and reopen requests for the report.
+     *
+     * @return HasMany<Feedback, $this>
+     */
+    public function feedback(): HasMany
+    {
+        return $this->hasMany(Feedback::class);
+    }
+
+    public const VERIFICATION_STATUSES = [ReportStatus::Pending->value, 'New', ReportStatus::Reopened->value];
+
+    public function canBeVerified(): bool
+    {
+        return $this->isAwaitingVerification() || $this->status === ReportStatus::Reopened;
+    }
+
+    /**
      * Determine whether no officer has verified the report yet.
      */
     public function isAwaitingVerification(): bool

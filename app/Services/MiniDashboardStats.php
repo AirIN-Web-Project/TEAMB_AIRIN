@@ -28,6 +28,7 @@ class MiniDashboardStats
         ReportStatus::Postponed,
         ReportStatus::Completed,
         ReportStatus::Closed,
+        ReportStatus::Reopened,
         ReportStatus::Rejected,
         ReportStatus::Cancelled,
     ];

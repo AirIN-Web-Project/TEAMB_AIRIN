@@ -41,6 +41,7 @@ class ReportStatusSummaryTest extends TestCase
             ReportStatus::InProgress->value => 4,
             ReportStatus::Completed->value => 2,
             ReportStatus::Closed->value => 5,
+            ReportStatus::Reopened->value => 1,
             ReportStatus::Rejected->value => 1,
             ReportStatus::Cancelled->value => 1,
         ]);
@@ -49,7 +50,7 @@ class ReportStatusSummaryTest extends TestCase
             ->get(route('officer.dashboard'))
             ->assertOk()
             ->assertSee('Report summary by status')
-            ->assertViewHas('totalReports', 19);
+            ->assertViewHas('totalReports', 20);
 
         $expected = [
             ReportStatus::Pending->value => 3,
@@ -59,6 +60,7 @@ class ReportStatusSummaryTest extends TestCase
             ReportStatus::Postponed->value => 0,
             ReportStatus::Completed->value => 2,
             ReportStatus::Closed->value => 5,
+            ReportStatus::Reopened->value => 1,
             ReportStatus::Rejected->value => 1,
             ReportStatus::Cancelled->value => 1,
         ];
@@ -74,9 +76,10 @@ class ReportStatusSummaryTest extends TestCase
             'In Progress', '4',
             'Repair Completed', '2',
             'Closed', '5',
+            'Reopened', '1',
             'Rejected', '1',
             'Cancelled', '1',
-            'Total Reports Received', '19',
+            'Total Reports Received', '20',
         ]);
     }
 

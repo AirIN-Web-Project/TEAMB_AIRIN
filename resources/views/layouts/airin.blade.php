@@ -79,25 +79,31 @@
                     </div>
                     <nav class="space-y-1">
                         <!-- Dashboard -->
-                        <a href="{{ Route::has('dashboard') ? route('dashboard') : '#' }}" 
-                           class="flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition">
-                            <svg class="h-5 w-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <a href="{{ Route::has('dashboard') ? route('dashboard') : '#' }}"
+                           class="flex items-center gap-3.5 px-3 py-2.5 rounded-xl text-sm transition {{ request()->routeIs('dashboard') ? 'font-semibold text-white bg-blue-600 shadow-md shadow-blue-600/30' : 'font-medium text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <svg class="h-5 w-5 {{ request()->routeIs('dashboard') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
                             </svg>
                             <span>Dashboard</span>
                         </a>
 
                         <!-- Verify Reports -->
-                        <a href="{{ route('reports.verification') }}" 
-                           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm {{ request()->routeIs('reports.verification*') || request()->routeIs('reports.verify') ? 'font-semibold text-white bg-blue-600 shadow-md shadow-blue-600/30' : 'font-medium text-slate-400 hover:text-white hover:bg-slate-800/60 transition' }}">
+                        @php
+                            $verificationActive = request()->routeIs('reports.verification*', 'reports.verify');
+                            $pendingVerification = \App\Models\Report::whereIn('status', \App\Models\Report::VERIFICATION_STATUSES)
+                                ->where('region_id', auth()->user()->region_id ?? 0)
+                                ->count();
+                        @endphp
+                        <a href="{{ route('reports.verification') }}"
+                           class="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm transition {{ $verificationActive ? 'font-semibold text-white bg-blue-600 shadow-md shadow-blue-600/30' : 'font-medium text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
                             <div class="flex items-center gap-3.5">
-                                <svg class="h-5 w-5 {{ request()->routeIs('reports.verification*') || request()->routeIs('reports.verify') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <svg class="h-5 w-5 {{ $verificationActive ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                                 </svg>
                                 <span>Verify Reports</span>
                             </div>
                             <span class="flex h-5 items-center justify-center rounded-full bg-blue-500/40 px-2 text-xs font-bold text-white border border-blue-400/40">
-                                {{ \App\Models\Report::where('status', 'New')->when(auth()->check() && auth()->user()->region_id, fn($q) => $q->where('region_id', auth()->user()->region_id), fn($q) => $q->whereHas('region', fn($rq) => $rq->where('name', 'Kebayoran Baru')))->count() }}
+                                {{ $pendingVerification }}
                             </span>
                         </a>
 
@@ -110,6 +116,15 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             <span>Technician Assignments</span>
+                        </a>
+
+                        <!-- Resident Feedback -->
+                        <a href="{{ route('officer.feedback.index') }}"
+                           class="flex items-center gap-3.5 px-3.5 py-2.5 rounded-xl text-sm transition {{ request()->routeIs('officer.feedback.*') ? 'font-semibold text-white bg-blue-600 shadow-md shadow-blue-600/30' : 'font-medium text-slate-400 hover:text-white hover:bg-slate-800/60' }}">
+                            <svg class="h-5 w-5 {{ request()->routeIs('officer.feedback.*') ? 'text-white' : 'text-slate-400' }}" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5Z" />
+                            </svg>
+                            <span>Feedback</span>
                         </a>
 
                         <!-- Report History -->
@@ -207,7 +222,7 @@
                         <svg class="h-3 w-3 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
                         </svg>
-                        <span class="font-medium text-slate-900">Verify Reports</span>
+                        <span class="font-medium text-slate-900">{{ $title ?? 'Verify Reports' }}</span>
                     </div>
                 </div>
 

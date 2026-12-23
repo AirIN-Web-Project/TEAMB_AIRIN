@@ -33,6 +33,8 @@ class ReportStatusHistoryObserver
             ReportStatus::InProgress => 'In Progress',
             ReportStatus::Completed => 'Repair Completed',
             ReportStatus::Closed => 'Closed',
+            ReportStatus::Postponed => 'Repair Postponed',
+            ReportStatus::Reopened => 'Reopened',
             ReportStatus::Rejected => 'Rejected',
             ReportStatus::Cancelled => 'Cancelled',
         };
@@ -47,6 +49,8 @@ class ReportStatusHistoryObserver
             ReportStatus::InProgress => "In Progress: {$this->actorName($history)} started the repair and is working on your report.",
             ReportStatus::Completed => "Repair Completed: {$this->actorName($history)} completed the repair. Please review and confirm the resolution.",
             ReportStatus::Closed => 'Closed: Your report resolution was confirmed.',
+            ReportStatus::Postponed => 'Repair Postponed: The technician postponed the repair.',
+            ReportStatus::Reopened => 'Reopened: An officer will review your report again.',
             ReportStatus::Rejected => 'Rejected: An officer rejected your report.',
             ReportStatus::Cancelled => 'Cancelled: Your report was cancelled.',
         };

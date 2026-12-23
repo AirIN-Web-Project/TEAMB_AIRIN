@@ -2,7 +2,6 @@
 
 namespace App\Livewire;
 
-use App\Enums\ReportStatus;
 use App\Models\IssueCategory;
 use App\Models\Region;
 use App\Models\Report;
@@ -82,8 +81,8 @@ class ReportVerificationQueue extends Component
         $regions = Region::query()->whereKey($officer->region_id)->get();
         $categories = IssueCategory::where('is_active', true)->orderBy('name')->get();
 
-        $query = Report::with(['region', 'category'])
-            ->whereIn('status', [ReportStatus::Pending->value, 'New'])
+        $query = Report::with(['region', 'category', 'resident'])
+            ->whereIn('status', Report::VERIFICATION_STATUSES)
             ->where('region_id', $officer->region_id ?? 0);
 
         if ($this->appliedCategory !== 'all' && ! empty($this->appliedCategory)) {
@@ -103,7 +102,7 @@ class ReportVerificationQueue extends Component
 
         $reports = $query->paginate(6);
 
-        $pendingVerificationCount = Report::whereIn('status', [ReportStatus::Pending->value, 'New'])
+        $pendingVerificationCount = Report::whereIn('status', Report::VERIFICATION_STATUSES)
             ->where('region_id', $officer->region_id ?? 0)
             ->count();
 

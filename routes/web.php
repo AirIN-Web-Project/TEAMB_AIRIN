@@ -63,6 +63,10 @@ Route::middleware(['auth', 'role:resident'])->group(function () {
     Route::get('reports/{report}/photo', ReportPhotoController::class)->name('reports.photo');
     Route::get('announcements', [ResidentAnnouncementController::class, 'index'])->name('resident.announcements.index');
     Route::get('announcements/{announcement}', [ResidentAnnouncementController::class, 'show'])->name('resident.announcements.show');
+
+    // Resident feedback and reopen requests (PBI-38, PBI-39)
+    Route::livewire('feedback', 'pages::feedback.index')->name('resident.feedback.index');
+    Route::livewire('feedback/{report}', 'pages::feedback.show')->name('resident.feedback.show');
 });
 
 // Technician: complete a task with notes and a proof photo, or postpone it (PBI-32 to PBI-34)
@@ -163,4 +167,8 @@ Route::middleware(['auth', 'role:officer'])
             ->name('assignments.index');
         Route::get('/assignments/{report}', TechnicianAssignmentManage::class)
             ->name('assignments.manage');
+
+        // Resident feedback list (PBI-40)
+        Route::livewire('/feedback', 'pages::officer.feedback.index')
+            ->name('feedback.index');
     });
