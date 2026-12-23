@@ -23,9 +23,6 @@ class PBI29_ViewAssignedTasksList extends DuskTestCase
         $this->seed(\Database\Seeders\TechnicianTaskSeeder::class);
     }
 
-    /**
-     * Positive Test: Technician can view their assigned tasks list sorted by earliest deadline.
-     */
     public function test_technician_can_view_assigned_tasks_list(): void
     {
         $technicianUser = User::where('email', 'andi.teknisi@airin.id')->first();
@@ -41,9 +38,6 @@ class PBI29_ViewAssignedTasksList extends DuskTestCase
         });
     }
 
-    /**
-     * Positive Test: Technician can filter assigned tasks by status and priority.
-     */
     public function test_technician_can_filter_assigned_tasks(): void
     {
         $technicianUser = User::where('email', 'andi.teknisi@airin.id')->first();
@@ -60,9 +54,6 @@ class PBI29_ViewAssignedTasksList extends DuskTestCase
         });
     }
 
-    /**
-     * Negative Test: Technician cannot see tasks assigned to another technician.
-     */
     public function test_technician_cannot_see_other_technicians_tasks(): void
     {
         $region = Region::first();

@@ -106,29 +106,39 @@
                     @forelse ($regions as $region)
                         @php
                             $isUsed = $region->isUsed();
-                            $childrenCount = $region->children->count();
-                            $reportsCount = $region->reports_count;
-                            $levelText = match ($region->level) {
-                                'district' => 'District',
-                                'sub_district' => 'Sub-district',
-                                default => 'RT/RW',
-                            };
+                            $childrenCount = (int) $region->children_count;
+                            $reportsCount = (int) $region->reports_count;
+                            $usersCount = (int) $region->users_count;
+                            $techniciansCount = (int) $region->technicians_count;
+                            $levelText = $region->level_label;
+                            $usageReasons = [];
+                            if ($childrenCount > 0) {
+                                $usageReasons[] = $childrenCount . ' sub-region(s)';
+                            }
+                            if ($reportsCount > 0) {
+                                $usageReasons[] = $reportsCount . ' report(s)';
+                            }
+                            if ($usersCount > 0) {
+                                $usageReasons[] = $usersCount . ' user(s)';
+                            }
+                            if ($techniciansCount > 0) {
+                                $usageReasons[] = $techniciansCount . ' technician(s)';
+                            }
                             $deletePayload = [
                                 'id' => $region->id,
-                                'code' => $region->code,
+                                'code' => $region->code ?? '—',
                                 'name' => $region->name,
                                 'level_text' => $levelText,
                                 'parent_text' => $region->parent ? 'in ' . $region->parent->name : 'in Top level',
                                 'is_used' => $isUsed,
-                                'children_count' => $childrenCount,
-                                'reports_count' => $reportsCount,
+                                'usage_summary' => count($usageReasons) > 0 ? implode(', ', $usageReasons) : 'active system records',
                                 'edit_url' => route('admin.regions.edit', $region),
                                 'delete_url' => route('admin.regions.destroy', $region),
                             ];
                         @endphp
                         <tr class="hover:bg-slate-50/70 transition">
                             <td class="py-4 px-6">
-                                <p class="font-bold text-slate-900">{{ $region->code }}</p>
+                                <p class="font-bold text-slate-900">{{ $region->code ?? '—' }}</p>
                                 <p class="text-slate-500 mt-0.5">{{ $region->name }}</p>
                             </td>
                             <td class="py-4 px-6">
@@ -140,9 +150,13 @@
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-purple-50 text-purple-600">
                                         <span class="w-1.5 h-1.5 rounded-full bg-purple-600"></span> Sub-district
                                     </span>
-                                @else
+                                @elseif ($region->level === 'neighborhood_unit')
                                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-cyan-50 text-cyan-600">
                                         <span class="w-1.5 h-1.5 rounded-full bg-cyan-600"></span> RT/RW
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span> {{ $levelText }}
                                     </span>
                                 @endif
                             </td>
@@ -278,10 +292,10 @@
             <button type="button" onclick="closeModals()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">&times;</button>
             <h3 class="text-base font-bold text-slate-900">Hierarchical Region Guide</h3>
             <ul class="mt-3 space-y-2 text-xs text-slate-600 list-disc list-inside">
-                <li><strong>District (Kecamatan):</strong> Top-level administrative area (no parent).</li>
-                <li><strong>Sub-district (Kelurahan):</strong> Must belong to a District.</li>
+                <li><strong>District:</strong> Top-level administrative area (no parent).</li>
+                <li><strong>Sub-district:</strong> Must belong to a District.</li>
                 <li><strong>RT/RW (Neighborhood Unit):</strong> Must belong to a Sub-district.</li>
-                <li>Regions with sub-regions or existing reports cannot be deleted to preserve data integrity.</li>
+                <li>Regions referenced by sub-regions, reports, users, or technicians cannot be deleted to preserve data integrity.</li>
             </ul>
             <div class="mt-5 text-right">
                 <button type="button" onclick="closeModals()" class="px-4 py-2 rounded-lg bg-[#2563EB] text-xs font-semibold text-white cursor-pointer">
@@ -298,10 +312,10 @@
         if (region.is_used) {
             document.getElementById('lockedTitle').textContent = `${region.name} cannot be deleted`;
             document.getElementById('lockedDesc').textContent =
-                `This region is currently in use by ${region.children_count} child sub-region(s) or active records. Regions in use are retained so report history and records remain consistent.`;
+                `This region is currently in use by ${region.usage_summary}. Regions in use are retained so report history and records remain consistent.`;
             document.getElementById('lockedCode').textContent = region.code;
             document.getElementById('lockedSub').textContent = `${region.name} • ${region.level_text} ${region.parent_text}`;
-            document.getElementById('lockedBadge').textContent = `• Used in ${region.reports_count} reports`;
+            document.getElementById('lockedBadge').textContent = `• In use: ${region.usage_summary}`;
             document.getElementById('lockedEditLink').href = region.edit_url;
             document.getElementById('lockedDeleteModal').classList.remove('hidden');
         } else {

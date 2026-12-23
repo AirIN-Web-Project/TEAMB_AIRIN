@@ -23,8 +23,8 @@ class TechnicianTaskSeeder extends Seeder
         ]);
 
         $category = IssueCategory::first() ?? IssueCategory::create([
-            'name' => 'Air berbau',
-            'description' => 'Bau tidak normal pada air yang diterima',
+            'name' => 'Smelly water',
+            'description' => 'Unusual odor in received water',
             'default_priority' => 'urgent',
             'target_hours' => 6,
             'is_active' => true,
@@ -93,8 +93,8 @@ class TechnicianTaskSeeder extends Seeder
                     'resident_id' => $resident->id,
                     'region_id' => $region->id,
                     'category_id' => $category->id,
-                    'description' => 'Air dari keran berbau seperti karat dan sedikit amis sejak kemarin sore.',
-                    'address' => 'Jl. Kenanga No. 5, RT 01/RW 04, Kel. Sukamaju',
+                    'description' => 'Tap water smells rusty and slightly fishy since yesterday afternoon.',
+                    'address' => 'Jl. Kenanga No. 5, RT 01/RW 04, Sukamaju',
                     'priority' => $sample['priority'],
                     'status' => $sample['status'],
                 ]
@@ -102,12 +102,12 @@ class TechnicianTaskSeeder extends Seeder
 
             ReportStatusHistory::firstOrCreate(
                 ['report_id' => $report->id, 'to_status' => 'pending'],
-                ['changed_by' => $resident->id, 'from_status' => null, 'note' => 'Laporan diajukan']
+                ['changed_by' => $resident->id, 'from_status' => null, 'note' => 'Report submitted']
             );
 
             ReportStatusHistory::firstOrCreate(
                 ['report_id' => $report->id, 'to_status' => 'assigned'],
-                ['changed_by' => $officer->id, 'from_status' => 'accepted', 'note' => 'Ditugaskan kepada teknisi']
+                ['changed_by' => $officer->id, 'from_status' => 'accepted', 'note' => 'Assigned to technician']
             );
 
             Task::firstOrCreate(

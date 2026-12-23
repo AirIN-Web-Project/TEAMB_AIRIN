@@ -23,9 +23,6 @@ class PBI30_ViewTaskDetailsTest extends DuskTestCase
         $this->seed(\Database\Seeders\TechnicianTaskSeeder::class);
     }
 
-    /**
-     * Positive Test: Technician can view full task details, timeline, and masked reporter contact.
-     */
     public function test_technician_can_view_task_details(): void
     {
         $technicianUser = User::where('email', 'andi.teknisi@airin.id')->first();
@@ -44,9 +41,6 @@ class PBI30_ViewTaskDetailsTest extends DuskTestCase
         });
     }
 
-    /**
-     * Negative Test: Technician is redirected with an error if accessing another technician's task.
-     */
     public function test_technician_cannot_access_unassigned_task_details(): void
     {
         $region = Region::first();
@@ -72,13 +66,6 @@ class PBI30_ViewTaskDetailsTest extends DuskTestCase
             'availability' => 'available',
             'max_active_tasks' => 3,
         ]);
-
-        // $otherTechnician = Technician::create([
-        //     'user_id' => $otherTechUser->id,
-        //     'region_id' => $region->id,
-        //     'availability' => 'available',
-        //     'max_active_tasks' => 3,
-        // ]);
 
         $otherReport = Report::create([
             'ticket_number' => 'AIR-888888-888',

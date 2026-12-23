@@ -7,7 +7,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>
         /* ── Admin layout design tokens ── */
@@ -129,8 +128,39 @@
         }
 
         .sidebar-user-info { min-width: 0; flex: 1; }
-        .sidebar-user-name { font-size: 0.8rem; font-weight: 600; color: #fff; truncate: true; }
+        .sidebar-user-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
         .sidebar-user-role { font-size: 0.7rem; color: rgba(255,255,255,0.4); text-transform: capitalize; }
+
+        .sidebar-logout-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.45);
+            padding: 6px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .sidebar-logout-btn:hover {
+            background: rgba(255,255,255,0.08);
+            color: #fff;
+        }
+
+        .sidebar-logout-btn svg {
+            width: 16px;
+            height: 16px;
+        }
 
         /* ── Main content area ── */
         .admin-main {
@@ -215,7 +245,7 @@
             </a>
             @endif
 
-            @if (Route::has('reports.index'))
+            @if (Route::has('reports.index') && auth()->user()?->role === 'resident')
             <a href="{{ route('reports.index') }}"
                class="sidebar-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -258,7 +288,7 @@
             @endif
         </nav>
 
-        {{-- User profile --}}
+        {{-- User profile & Logout --}}
         @auth
         <div class="sidebar-user">
             <div class="sidebar-avatar">{{ auth()->user()?->initials() ?? 'AD' }}</div>
@@ -266,6 +296,16 @@
                 <div class="sidebar-user-name">{{ auth()->user()->name }}</div>
                 <div class="sidebar-user-role">{{ ucfirst(auth()->user()->role) }}</div>
             </div>
+            <form action="{{ route('logout') }}" method="POST">
+                @csrf
+                <button type="submit" class="sidebar-logout-btn" title="Logout" aria-label="Logout">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/>
+                        <polyline points="16 17 21 12 16 7"/>
+                        <line x1="21" y1="12" x2="9" y2="12"/>
+                    </svg>
+                </button>
+            </form>
         </div>
         @endauth
     </aside>

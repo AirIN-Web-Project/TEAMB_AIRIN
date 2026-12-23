@@ -43,7 +43,7 @@ class AuthTest extends DuskTestCase
                 ->type('password', 'wrongpassword123')
                 ->press('Sign In to Dashboard')
                 ->assertPathIs('/login')
-                ->assertSee('Email atau kata sandi tidak sesuai.');
+                ->assertSee('The email or password is incorrect.');
         });
     }
 
@@ -64,7 +64,7 @@ class AuthTest extends DuskTestCase
                 ->press('Register Account')
                 ->waitForLocation('/login')
                 ->assertPathIs('/login')
-                ->assertSee('Registrasi berhasil! Silakan masuk.');
+                ->assertSee('Registration successful! Please sign in.');
         });
 
         User::where('email', 'warga.dusk@airin.id')->delete();

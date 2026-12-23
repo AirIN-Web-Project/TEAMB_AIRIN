@@ -23,6 +23,14 @@
     </div>
 
     @if ($isLocked)
+        @php
+            $lockReasons = [];
+            if ($region->reports_count > 0) $lockReasons[] = $region->reports_count . ' report(s)';
+            if ($region->children_count > 0) $lockReasons[] = $region->children_count . ' sub-region(s)';
+            if ($region->users_count > 0) $lockReasons[] = $region->users_count . ' user(s)';
+            if ($region->technicians_count > 0) $lockReasons[] = $region->technicians_count . ' technician(s)';
+            $lockSummary = count($lockReasons) > 0 ? implode(', ', $lockReasons) : 'active system records';
+        @endphp
         <div class="rounded-xl bg-blue-50/70 border border-blue-200/80 p-4 mb-6 flex items-start gap-3">
             <div class="w-6 h-6 rounded-full bg-blue-100 text-[#2563EB] flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">
                 i
@@ -30,7 +38,7 @@
             <div>
                 <p class="text-xs font-bold text-blue-900">Level and parent region locked</p>
                 <p class="text-xs text-blue-700 mt-0.5">
-                    {{ $region->name }} is in use by {{ $region->reports_count }} report(s) and has {{ $region->children->count() }} child sub-region(s). Name and code can be updated; level and parent remain locked so historical records remain consistent.
+                    {{ $region->name }} is currently referenced by {{ $lockSummary }}. Name and code can be updated; level and parent remain locked so historical records remain consistent.
                 </p>
             </div>
         </div>

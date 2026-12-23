@@ -21,12 +21,12 @@ class RoleMiddleware
             Auth::logout();
 
             return redirect()->route('login')->withErrors([
-                'email' => 'Akun Anda telah dinonaktifkan.',
+                'email' => 'Your account has been deactivated.',
             ]);
         }
 
         if (! in_array($user->role, $roles, true)) {
-            abort(403, 'Anda tidak memiliki akses ke halaman ini.');
+            abort(403, 'You do not have permission to access this page.');
         }
 
         return $next($request);

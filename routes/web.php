@@ -116,7 +116,7 @@ Route::middleware(['auth', 'role:officer'])
             ->name('reports.reject');
     });
 
-// Technician: View Assigned Tasks & Details (PBI-29 & PBI-30)
+// Technician: View Assigned Tasks, Details, Photo & Mark In Progress (PBI-29 to PBI-31)
 Route::middleware(['auth', 'role:technician'])
     ->prefix('technician')
     ->name('technician.')
@@ -126,4 +126,10 @@ Route::middleware(['auth', 'role:technician'])
 
         Route::get('/tasks/{task}', [TechnicianTaskController::class, 'show'])
             ->name('tasks.show');
+
+        Route::get('/tasks/{task}/photo', [TechnicianTaskController::class, 'photo'])
+            ->name('tasks.photo');
+
+        Route::patch('/tasks/{task}/start', [TechnicianTaskController::class, 'start'])
+            ->name('tasks.start');
     });
